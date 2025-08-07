@@ -11,8 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { useAccountState } from '@/hooks/useAccountState'
 import { DocumentType, Locale } from '@/types/account'
-import InlineUnlockCard from '@/components/InlineUnlockCard'
-import TrustedWhyVideo from '@/components/TrustedWhyVideo'
+
 import { Upload, FileText, Users, AlertCircle, CheckCircle, Clock } from 'lucide-react'
 
 // i18n text constants
@@ -138,7 +137,7 @@ export default function EligibilityLandingPage() {
 
   const handleKeepBrowsing = () => {
     // Stay on the current page - no action needed
-    console.log('eligibility.inline_card_click_keep_browsing')
+    console.log('eligibility.inline_card_click_keep')
   }
 
   const handleHelp = () => {
@@ -180,18 +179,101 @@ export default function EligibilityLandingPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-blue-50">
       <div className="max-w-4xl mx-auto p-4 pt-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            ご回答ありがとうございました — 次の進め方
-          </h1>
-          <div className="text-xl text-gray-700 mb-4">
-            Thanks — How to move forward
+        {/* ① Warning & Alternatives */}
+        <div className="text-center mb-8 p-6 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <div className="flex justify-center mb-4">
+            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+            </div>
           </div>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            まずはお気に入りを集めて候補を整えましょう。身分証は任意で今登録でき、内覧前に必須です。<br/>
-            <span className="text-gray-500">Keep building your shortlist. ID can be registered now (optional) and is required before viewing.</span>
+          
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+            ⚠️ Thank you for your submission.
+          </h1>
+          
+          <p className="text-lg text-gray-700 mb-4 max-w-3xl mx-auto">
+            Unfortunately, we are currently unable to offer our standard rental brokerage services based on your current situation.
           </p>
+          
+          <div className="text-lg font-semibold text-gray-900 mb-6 underline">
+            Please check below for details and alternatives.
+          </div>
+          
+          <div className="bg-white p-4 rounded-lg border border-gray-200 text-left max-w-2xl mx-auto">
+            <div className="font-semibold text-gray-900 mb-3">
+              🐶 Pet-friendly: Limited options.
+            </div>
+            <ul className="text-gray-700 space-y-2 list-disc ml-6">
+              <li>Pet-friendly homes are limited (≈10%) and may cost more (1.8–2.5×).</li>
+              <li>Availability is further restricted for larger pets or when traveling with more than two animals.</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* ② Loom Video */}
+        <div className="mb-8">
+          <div className="relative w-full overflow-hidden rounded-xl border bg-black" style={{aspectRatio: "16 / 9"}}>
+            <iframe
+              className="absolute inset-0 h-full w-full"
+              src="https://www.loom.com/embed/6686cd1892374618ad56ceed6168c323"
+              title="ID verification video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </div>
+
+        {/* ③ Next-Step Card */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8">
+          <div className="text-sm text-gray-700 leading-relaxed">
+            <div className="text-center mb-6">
+              <strong className="text-lg">Next step 🚀 / 次のステップ 🚀</strong><br/>
+              <em className="text-gray-600">Smooth viewing prep / 内覧準備をもっとスムーズに</em>
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <div>
+                1. <a href="https://www.athearth.com/account/favorites" className="text-blue-600 hover:text-blue-800 underline">Add &amp; score 6+ favourites ⭐</a><br/>
+                &nbsp;&nbsp;&nbsp;&nbsp;/ お気に入りを 6 件以上選んで ★スコア
+              </div>
+
+              <div>
+                2. Pre-register your ID now so we can begin property checks right away<br/>
+                &nbsp;&nbsp;&nbsp;&nbsp;/ 本人確認を事前登録すると、物件可否チェックをすぐ開始できます
+              </div>
+
+              <div>
+                3. Our team 📞 calls each property and notifies you here or by email 📧<br/>
+                &nbsp;&nbsp;&nbsp;&nbsp;/ スタッフが 📞 各物件に確認し、結果を この画面／📧 メール でお知らせ
+              </div>
+            </div>
+
+            <div className="border-t border-blue-200 pt-4 mb-6">
+              <div className="text-center">
+                🔒 ID verification is required before viewing &amp; screening.<br/>
+                🔒 内覧・審査前には本人確認が必須です。
+              </div>
+              <div className="text-xs text-gray-500 text-center mt-2">
+                <em>
+                  Malicious fake registrations may be reported to the relevant authorities. /<br/>
+                  悪質な虚偽登録が判明した場合、所管機関へ報告することがあります。
+                </em>
+              </div>
+            </div>
+
+            <div className="text-center">
+              <button 
+                onClick={handleFastTrack}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md text-sm font-medium transition-colors w-full"
+              >
+                Pre-register ID / 本人確認を事前登録する
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Status Card */}
@@ -237,122 +319,56 @@ export default function EligibilityLandingPage() {
           </Card>
         )}
 
-        {/* Why Video Section */}
-        <TrustedWhyVideo />
-        
-        {/* Warning Text */}
-        <div className="text-center mb-6">
-          <p className="text-xs text-gray-500 max-w-2xl mx-auto">
-            本気で住まい探しをされている方を最優先でご案内します。テスト的な登録・いたずらの送信はアカウント制限の可能性があります。<br/>
-            <span className="text-gray-400">We prioritize genuine home searches. Test or playful submissions may lead to account limitations.</span>
-          </p>
-        </div>
 
-        {/* Inline Unlock Card */}
-        <InlineUnlockCard
-          favorites={accountState?.favorites_count ?? 0}
-          unlock={accountState?.unlock_status ?? 'locked'}
-          onExpand={handleFastTrack}
-        />
 
-        {expanded && (
-          <div id="id-upload" data-id-upload className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Document Upload Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Upload className="w-5 h-5" />
-                ファイルをアップロード / Upload files
-              </CardTitle>
-              <CardDescription>
-                JPEG/PNG/PDF（最大8MB）。<br/>
-                JPEG/PNG/PDF (max 8MB).
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Document Type Selection */}
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">書類の種類 / Document type</Label>
-                <Tabs value={selectedDocType} onValueChange={(value) => setSelectedDocType(value as DocumentType)}>
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="residence_card">在留カード（表/裏） / Residence Card (front & back)</TabsTrigger>
-                    <TabsTrigger value="coe">在留資格認定証明書（CoE） / Certificate of Eligibility (CoE)</TabsTrigger>
-                    <TabsTrigger value="passport_photo">パスポート顔写真ページ / Passport ID page</TabsTrigger>
-                  </TabsList>
-
-                <TabsContent value={selectedDocType} className="mt-4">
-                  <div className="space-y-3">
-                    <Label htmlFor="file-upload" className="cursor-pointer">
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-emerald-400 transition-colors">
-                        <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                        <p className="text-sm text-gray-600">
-                          {uploadedFile ? uploadedFile.name : 'ファイルを選択 / Choose file'}
-                        </p>
-                      </div>
-                      <input
-                        id="file-upload"
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={handleFileChange}
-                        className="hidden"
-                      />
-                    </Label>
-
-                    {uploadedFile && (
-                      <Button 
-                        onClick={handleUpload} 
-                        disabled={isUploading}
-                        className="w-full"
-                      >
-                        {isUploading ? 'Uploading...' : 'Upload Document'}
-                      </Button>
-                    )}
-
-                    {uploadSuccess && (
-                      <Alert>
-                        <CheckCircle className="h-4 w-4" />
-                        <AlertDescription>{t.uploadSuccess}</AlertDescription>
-                      </Alert>
-                    )}
-                  </div>
-                </TabsContent>
-              </Tabs>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Referral Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5" />
-                {t.referralTitle}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="company">{t.company}</Label>
-                <Input
-                  id="company"
-                  value={referralData.company}
-                  onChange={(e) => setReferralData(prev => ({ ...prev, company: e.target.value }))}
-                  placeholder="株式会社○○ / ABC University"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="referrer">{t.referrer}</Label>
-                <Input
-                  id="referrer"
-                  value={referralData.person}
-                  onChange={(e) => setReferralData(prev => ({ ...prev, person: e.target.value }))}
-                  placeholder="田中太郎 / John Smith"
-                />
-              </div>
-            </CardContent>
-          </Card>
+        <div id="id-upload" hidden={!expanded} className="mt-6 p-6 border border-gray-200 rounded-lg">
+          {/* Title */}
+          <div className="mb-4">
+            <strong>ファイルをアップロード / Upload files</strong><br/>
+            JPEG/PNG/PDF（最大8 MB） / JPEG/PNG/PDF (max 8 MB)<br/><br/>
           </div>
-        )}
+
+          {/* Document-type selector */}
+          <div className="mb-4">
+            <strong>書類の種類 / Document type</strong><br/>
+            ・在留カード（表/裏）<br/>&nbsp;&nbsp;/ Residence Card (front &amp; back)<br/>
+            ・在留資格認定証明書（CoE）<br/>&nbsp;&nbsp;/ Certificate of Eligibility (CoE)<br/>
+            ・パスポート顔写真ページ<br/>&nbsp;&nbsp;/ Passport ID page<br/><br/>
+          </div>
+
+          {/* Uploader */}
+          <div className="mb-6">
+            <label className="block mb-2">ファイルを選択 / Choose file</label>
+            <input 
+              type="file" 
+              accept="image/*,.pdf"
+              onChange={handleFileChange}
+              className="border border-gray-300 rounded p-2 w-full"
+            />
+          </div>
+
+          {/* Referral */}
+          <div>
+            <strong>紹介（任意）：会社/学校名 と 紹介者氏名<br/>
+            Referral (optional): Company/School &amp; Referrer's name</strong><br/><br/>
+
+            <label className="block mb-2">会社/学校名 / Company or School</label>
+            <input 
+              className="border border-gray-300 rounded p-2 w-full mb-4"
+              placeholder="株式会社〇〇 / ABC Company, ABC University"
+              value={referralData.company}
+              onChange={(e) => setReferralData(prev => ({ ...prev, company: e.target.value }))}
+            />
+
+            <label className="block mb-2">紹介者氏名 / Referrer's name</label>
+            <input 
+              className="border border-gray-300 rounded p-2 w-full"
+              placeholder="田中太郎 / John Smith"
+              value={referralData.person}
+              onChange={(e) => setReferralData(prev => ({ ...prev, person: e.target.value }))}
+            />
+          </div>
+        </div>
 
 
       </div>

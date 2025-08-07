@@ -3,13 +3,11 @@
 import { useEffect } from 'react'
 
 interface InlineUnlockCardProps {
-  favorites: number
   unlock: 'locked' | 'pending' | 'unlocked'
   onExpand: () => void
 }
 
 export default function InlineUnlockCard({ 
-  favorites, 
   unlock, 
   onExpand 
 }: InlineUnlockCardProps) {
@@ -18,15 +16,13 @@ export default function InlineUnlockCard({
     return null
   }
 
-  const isStateB = favorites >= 6
-
   // Analytics
   useEffect(() => {
     console.log('eligibility.inline_card_impression')
   }, [])
 
   const handleKeepBrowsing = () => {
-    console.log('eligibility.inline_card_click_keep_browsing')
+    console.log('eligibility.inline_card_click_keep')
     // No navigation - stay on current page
   }
 
@@ -41,76 +37,54 @@ export default function InlineUnlockCard({
 
   return (
     <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 my-6">
-      {/* Label */}
-      <div className="text-xs font-medium text-blue-600 mb-2">
-        {isStateB ? '内覧準備 / Viewing Prep' : 'アシスト / Assist'}
-      </div>
+      {/* New card body */}
+      <div className="text-sm text-gray-700 mb-4 leading-relaxed">
+        <strong>Next step 🚀</strong><br/>
+        <strong>Smooth viewing prep</strong><br/><br/>
 
-      {/* Heading */}
-      <h3 className="text-lg font-semibold text-gray-900 mb-3">
-        {isStateB 
-          ? '次のステップの準備OK / Ready for next steps'
-          : '計画をスムーズに / Make planning smoother'
-        }
-      </h3>
+        1. <a href="https://www.athearth.com/account/favorites" className="text-blue-600 hover:text-blue-800 underline">Add &amp; score 6+ favourites ⭐</a><br/><br/>
 
-             {/* Body */}
-       <div className="text-sm text-gray-700 mb-4 leading-relaxed">
-         {isStateB ? (
-           <>
-             <div className="font-medium">
-               候補が揃いました。次のステップに進むため、本人確認を一度だけ行います。
-             </div>
-             <div className="mt-2 text-gray-600">
-               With your shortlist ready, a one-time ID check keeps the next steps smooth.
-             </div>
-           </>
-         ) : (
-           <>
-             <div className="font-medium">
-               お気に入りをあと数件（目安：6件以上）集めましょう。今 在留カード／CoE／パスポート を事前登録しておくと、後の進行が速くなります。
-             </div>
-             <div className="mt-2 text-gray-600">
-               Add a few favorites (aim for 6+). If you pre-register a Residence Card, CoE, or passport ID page now, later steps go faster.
-             </div>
-           </>
-         )}
-       </div>
+        2. Pre-register your ID now so we can begin property checks right away<br/><br/>
 
-      {/* Points */}
-      <div className="text-xs text-blue-700 mb-4 font-medium">
-        予約が早い · 候補整理がラク · 手続きが一画面で進む / Faster scheduling · Smarter shortlisting · One-flow paperwork
+        3. Our team 📞 calls each property and notifies you here or by email 📧<br/><br/>
+
+        🔒 ID verification is required before viewing &amp; screening.<br/><br/>
+        
+        <em className="text-gray-500 text-xs">Malicious fake registrations may be reported to the relevant authorities.</em><br/><br/>
+
+        <hr className="my-4 border-gray-300"/><br/>
+
+        <strong>次のステップ 🚀</strong><br/>
+        <strong>内覧準備をもっとスムーズに</strong><br/><br/>
+
+        1. <a href="https://www.athearth.com/account/favorites" className="text-blue-600 hover:text-blue-800 underline">お気に入りを 6 件以上選んで ★スコア</a><br/><br/>
+
+        2. 本人確認を事前登録すると、物件可否チェックをすぐ開始できます<br/><br/>
+
+        3. スタッフが 📞 各物件に確認し、結果を この画面／📧 メール でお知らせ<br/><br/>
+
+        🔒 内覧・審査前には本人確認が必須です。<br/><br/>
+        
+        <em className="text-gray-500 text-xs">悪質な虚偽登録が判明した場合、所管機関へ報告することがあります。</em><br/><br/>
       </div>
 
       {/* CTAs */}
       <div className="space-y-3">
         <div className="flex flex-wrap gap-3">
           <button 
-            onClick={handleKeepBrowsing}
+            onClick={handleFastTrack}
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
           >
-            物件選びを続ける / Keep choosing homes
-          </button>
-          
-          <button 
-            onClick={handleFastTrack}
-            className="border border-blue-300 text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-md text-sm font-medium transition-colors"
-          >
-            本人確認を事前登録（任意） / Pre-register ID (optional)
+Pre-register ID (optional)<br/>本人確認を事前登録する（任意）
           </button>
         </div>
-      </div>
-
-      {/* Note */}
-      <div className="text-xs text-gray-500 mt-4">
-        確認は通常1営業日以内。内覧・審査前には提出必須です。 / Review in ~1 business day. ID is required before viewing & screening.
       </div>
 
       {/* Status for pending */}
       {unlock === 'pending' && (
         <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-md">
           <div className="text-sm text-amber-800 font-medium">
-            確認中（~1営業日） / Under review (~1 business day)
+            確認中 / Under review
           </div>
         </div>
       )}
