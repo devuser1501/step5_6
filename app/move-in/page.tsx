@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { useSearchParams, useRouter } from "next/navigation"
-import { Toaster } from "@/components/ui/sonner"
+import { Toaster } from "@/components/ui/toaster"
 import { useToast } from "@/hooks/use-toast"
 
 // Import components
@@ -68,13 +68,24 @@ const DOCUMENTS = [
 ]
 
 // Step Tracker Component  
-const StepTracker = ({ current }: { current: number }) => {
+const StepTracker = ({ current, routes }: { current: number; routes?: (string | null)[] }) => {
+  const router = useRouter()
+  const enabled = process.env.NEXT_PUBLIC_ENABLE_STEP56_ROUTING === 'true'
   const steps = ["Application", "Documents", "Screening", "Approval", "Payment & Contract", "Move-in"]
 
   return (
     <div className="flex items-center justify-center space-x-2 py-4 overflow-x-auto">
       {steps.map((step, index) => (
-        <div key={index} className="flex items-center">
+        <div
+          key={index}
+          className={`flex items-center ${enabled && typeof (routes?.[index] || null) === 'string' ? 'cursor-pointer' : ''}`}
+          onClick={() => {
+            const target = routes?.[index] || null
+            if (enabled && typeof target === 'string') {
+              router.push(target)
+            }
+          }}
+        >
           <div
             className={`
             flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium
@@ -427,7 +438,17 @@ function MoveInPageContent() {
       {/* Step Tracker */}
       <div className="bg-white border-b">
         <div className="max-w-4xl mx-auto px-4">
-          <StepTracker current={6} />
+          <StepTracker
+            current={6}
+            routes={process.env.NEXT_PUBLIC_ENABLE_STEP56_ROUTING === 'true' ? [
+              null,
+              null,
+              null,
+              null,
+              "/",
+              "/move-in?view=tenant",
+            ] : undefined}
+          />
         </div>
       </div>
 
@@ -543,7 +564,7 @@ function MoveInPageContent() {
 
             <TabsContent value="utilities" className="mt-0">
               {/* Utilities only show if review is confirmed by admin or if admin view */}
-              {(view === "admin" || reviewData.confirmedByAdmin) ? (
+              {(view === "admin" || reviewData.confirmedByAdmin || utilitiesUnlocked) ? (
                 <>
                   <UtilitiesCard
                     data={utilitiesData}
@@ -579,6 +600,12 @@ function MoveInPageContent() {
                     <p className="text-sm text-gray-500">
                       Googleレビュー（4つ星以上）を完了し、管理者の確認をお待ちください。
                     </p>
+                    {/* モック用テストアンロック */}
+                    <div className="mt-6">
+                      <Button onClick={() => { setUtilitiesUnlocked(true); localStorage.setItem("movein-unlocked","true"); toast({ title: "Test Unlock", description: "Utilities unlocked for demo." }) }} className="w-full" variant="outline">
+                        Unlock Utilities (Test) / テストで解錠
+                      </Button>
+                    </div>
                   </div>
                 </div>
               )}

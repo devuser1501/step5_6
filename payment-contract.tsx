@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
 import {
   FileText,
   Check,
@@ -582,13 +583,24 @@ const DOCUMENTS = [
 ]
 
 // Step Tracker Component
-const StepTracker = ({ current }: { current: number }) => {
+const StepTracker = ({ current, routes }: { current: number; routes?: (string | null)[] }) => {
+  const router = useRouter()
+  const enabled = process.env.NEXT_PUBLIC_ENABLE_STEP56_ROUTING === 'true'
   const steps = ["Application", "Documents", "Screening", "Approval", "Payment & Contract", "Move-in"]
 
   return (
     <div className="flex items-center justify-center space-x-2 py-4 overflow-x-auto">
       {steps.map((step, index) => (
-        <div key={index} className="flex items-center">
+        <div
+          key={index}
+          className={`flex items-center ${enabled && typeof (routes?.[index] || null) === 'string' ? 'cursor-pointer' : ''}`}
+          onClick={() => {
+            const target = routes?.[index] || null
+            if (enabled && typeof target === 'string') {
+              router.push(target)
+            }
+          }}
+        >
           <div
             className={`
             flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium
@@ -1600,7 +1612,17 @@ export default function PaymentContract() {
       {/* Header */}
       <div className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto">
-          <StepTracker current={5} />
+          <StepTracker
+            current={5}
+            routes={process.env.NEXT_PUBLIC_ENABLE_STEP56_ROUTING === 'true' ? [
+              null,
+              null,
+              null,
+              null,
+              "/",
+              "/move-in?view=tenant",
+            ] : undefined}
+          />
         </div>
       </div>
 
