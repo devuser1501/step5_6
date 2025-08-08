@@ -28,6 +28,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 // New components
 import OverviewCard, { type OverviewData } from "@/components/OverviewCard"
+import { PaymentCard, type PaymentData } from "@/components/PaymentCard"
+import { ContractDocsNav, type DocTab } from "@/components/ContractDocsNav"
 import LeaseAgreementCard, { type LeaseData } from "@/components/LeaseAgreementCard"
 import ImportantMattersCard, { type ImportantMattersData } from "@/components/ImportantMattersCard"
 import TokyoRuleCard, { type TokyoRuleData } from "@/components/TokyoRuleCard"
@@ -43,6 +45,7 @@ import TimePickerRange from "@/components/appointment/TimePickerRange"
 import LetterPackInput from "@/components/appointment/LetterPackInput"
 import { Toaster } from "@/components/ui/toaster"
 import { useToast } from "@/hooks/use-toast"
+import AppointmentCard, { type AppointmentData } from "@/components/AppointmentCard"
 
 // Types
 export type DocTag = "pending" | "reviewed" | "needAsk";
@@ -56,6 +59,57 @@ interface DocumentStatus {
   sendToTenant?: boolean
   internalNote?: string
   sectionTags?: Record<string, DocTag>
+}
+
+// --- ADD: lightweight read-only banner component ---
+const ReadOnlyBanner = ({
+  emoji,
+  titleEn,
+  titleJp,
+  noteEn,
+  noteJp,
+  ctaLabel,
+  onCta,
+  tone = "amber", // "amber" | "blue"
+}: {
+  emoji: string
+  titleEn: string
+  titleJp: string
+  noteEn?: string
+  noteJp?: string
+  ctaLabel?: string
+  onCta?: () => void
+  tone?: "amber" | "blue"
+}) => {
+  const toneClass =
+    tone === "blue"
+      ? "border-blue-200 bg-blue-50"
+      : "border-amber-200 bg-amber-50"
+
+  return (
+    <div className={`mb-4 rounded-xl border p-4 ${toneClass}`}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="text-sm">
+          <div className="font-semibold flex items-center gap-2">
+            <span className="text-base">{emoji}</span>
+            <span>{titleEn}</span>
+          </div>
+          <div className="text-gray-700">{titleJp}</div>
+          {(noteEn || noteJp) && (
+            <div className="mt-2 text-xs text-gray-600 space-y-1">
+              {noteEn && <div>{noteEn}</div>}
+              {noteJp && <div>{noteJp}</div>}
+            </div>
+          )}
+        </div>
+        {ctaLabel && onCta && (
+          <Button size="sm" variant="outline" onClick={onCta}>
+            {ctaLabel}
+          </Button>
+        )}
+      </div>
+    </div>
+  )
 }
 
 interface MeetingPlace {
@@ -78,6 +132,334 @@ type Appointment = {
   trackingNo?: string;
   etaDate?: string;      // "YYYY-MM-DD"
   status?: "pending" | "approved";
+}
+
+// --- Invoice types ---
+type InvoiceData = {
+  // Totals
+  monthlyTotal: number
+  initialTotal: number
+  // Basic fees
+  rentMonthly: number
+  managementFee: number
+  guarantorMonthlyRatePercent: 1 | 2
+  // Payee for monthly items
+  rentMonthlyPayee?: "athearth" | "management"
+  managementFeePayee?: "athearth" | "management"
+  guarantorMonthlyPayee?: "athearth" | "management"
+  proratedRent: number
+  proratedMgmt: number
+  keyMoney: number
+  deposit: number
+  advertisingFee: number
+  // Additional costs
+  brokerFee: number
+  keyExchangeFee: number
+  insuranceFee: number
+  guarantorFee: number
+  miscFee: number
+  // Payee for one-time items
+  proratedRentPayee?: "athearth" | "management"
+  proratedMgmtPayee?: "athearth" | "management"
+  keyMoneyPayee?: "athearth" | "management"
+  depositPayee?: "athearth" | "management"
+  advertisingFeePayee?: "athearth" | "management"
+  brokerFeePayee?: "athearth" | "management"
+  keyExchangeFeePayee?: "athearth" | "management"
+  insuranceFeePayee?: "athearth" | "management"
+  guarantorFeePayee?: "athearth" | "management"
+  miscFeePayee?: "athearth" | "management"
+  otherFeesText: string
+  utilitiesEstimate: number
+  // Monetary conditions / notes
+  depositForfeit: number
+  guaranteeText: string
+  maintenanceText: string
+  freeRentMonths: number
+  renewalFeeText: string
+  creditCardText: string
+  negotiationText: string
+  freeRentDetail: string
+  moveInGuaranteeText: string
+  // Tenant visible extra
+  contractFixedTerm: string // e.g., "No (renewable)"
+  freeRent: string          // e.g., "None"
+  moveInConditions: string  // e.g., pets policy
+}
+
+const defaultInvoiceData: InvoiceData = {
+  monthlyTotal: 233000,
+  initialTotal: 771238,
+  rentMonthly: 218000,
+  managementFee: 15000,
+  guarantorMonthlyRatePercent: 1,
+  rentMonthlyPayee: "management",
+  managementFeePayee: "management",
+  guarantorMonthlyPayee: "management",
+  proratedRent: 168775,
+  proratedMgmt: 11613,
+  keyMoney: 0,
+  deposit: 218000,
+  advertisingFee: 218000,
+  brokerFee: 239800,
+  keyExchangeFee: 0,
+  insuranceFee: 16550,
+  guarantorFee: 116500,
+  miscFee: 0,
+  proratedRentPayee: "management",
+  proratedMgmtPayee: "management",
+  keyMoneyPayee: "management",
+  depositPayee: "management",
+  advertisingFeePayee: "management",
+  brokerFeePayee: "athearth",
+  keyExchangeFeePayee: "management",
+  insuranceFeePayee: "management",
+  guarantorFeePayee: "management",
+  miscFeePayee: "management",
+  otherFeesText: "清掃費：44,000円、　エアコン清掃費：22,000円",
+  utilitiesEstimate: 0,
+  depositForfeit: 0,
+  guaranteeText: "¥0",
+  maintenanceText: "N/A",
+  freeRentMonths: 0,
+  renewalFeeText: "新賃料 1ヶ月",
+  creditCardText: "N/A",
+  negotiationText: "N/A",
+  freeRentDetail: "N/A",
+  moveInGuaranteeText: "加入要 レジデンシャルパートナーズ　保証料：賃料等の50％(最低2万)、月額保証・事務手数料：賃料等の1％(",
+  contractFixedTerm: "No (renewable)",
+  freeRent: "None",
+  moveInConditions: "ペット相談：小型犬可　猫可　小型犬又は猫1匹迄",
+}
+
+const InvoiceEditor = ({ data, onSave }: { data: InvoiceData, onSave: (d: Partial<InvoiceData>) => void }) => {
+  const [draft, setDraft] = useState<InvoiceData>(data)
+  const computeGuarantorMonthly = (d: InvoiceData) => Math.round(((d.rentMonthly || 0) + (d.managementFee || 0)) * (d.guarantorMonthlyRatePercent || 1) / 100)
+
+  const numberInput = (label: string, value: number, onChange: (v: number) => void, placeholder?: string) => (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <Input type="number" value={value} onChange={(e) => onChange(Number(e.target.value || 0))} placeholder={placeholder} />
+    </div>
+  )
+
+  const save = () => onSave(draft)
+  const recalcMonthly = () => setDraft(prev => ({ ...prev, monthlyTotal: (prev.rentMonthly || 0) + (prev.managementFee || 0) + computeGuarantorMonthly(prev) }))
+  const recalcInitial = () => {
+    const sum = (draft.proratedRent||0)+(draft.proratedMgmt||0)+(draft.deposit||0)+(draft.keyMoney||0)+(draft.keyExchangeFee||0)+(draft.guarantorFee||0)+(draft.insuranceFee||0)+(draft.brokerFee||0)+(draft.miscFee||0)
+    setDraft(prev => ({ ...prev, initialTotal: sum }))
+  }
+
+  return (
+    <Card className="rounded-2xl">
+      <CardHeader>
+        <CardTitle>Invoice Editor / 請求内訳（管理）</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* 支払先タブ（AtHearth / 管理会社） */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Monthly / 月次 */}
+          <div className="border rounded-lg p-4">
+            <h4 className="font-medium mb-3">Monthly / 月次</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {numberInput("月額家賃 / Rent", draft.rentMonthly, v => setDraft(prev => { const next={ ...prev, rentMonthly: v }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next }))}
+              {numberInput("管理費 / Management fee", draft.managementFee, v => setDraft(prev => { const next={ ...prev, managementFee: v }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next }))}
+              <div>
+                <label className="text-sm font-medium">保証会社 月額料 / Guarantor monthly</label>
+                <div className="flex items-center gap-2">
+                  <Select value={String(draft.guarantorMonthlyRatePercent)} onValueChange={(val) => setDraft(prev => { const next={ ...prev, guarantorMonthlyRatePercent: (val === "2" ? 2 : 1) as 1 | 2 }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next })}>
+                    <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">1%</SelectItem>
+                      <SelectItem value="2">2%</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <span className="text-sm text-gray-700">= ¥ {computeGuarantorMonthly(draft).toLocaleString()}</span>
+                </div>
+              </div>
+            </div>
+            {/* Payee selectors */}
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-gray-700">
+              <div className="flex items-center justify-between gap-2">
+                <span>Rent payee</span>
+                <Select value={draft.rentMonthlyPayee || "management"} onValueChange={(v) => setDraft({ ...draft, rentMonthlyPayee: v as any })}>
+                  <SelectTrigger className="h-8 w-36"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="athearth">AtHearth</SelectItem>
+                    <SelectItem value="management">Management Co.</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span>Mgmt payee</span>
+                <Select value={draft.managementFeePayee || "management"} onValueChange={(v) => setDraft({ ...draft, managementFeePayee: v as any })}>
+                  <SelectTrigger className="h-8 w-36"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="athearth">AtHearth</SelectItem>
+                    <SelectItem value="management">Management Co.</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span>Guarantor monthly payee</span>
+                <Select value={draft.guarantorMonthlyPayee || "management"} onValueChange={(v) => setDraft({ ...draft, guarantorMonthlyPayee: v as any })}>
+                  <SelectTrigger className="h-8 w-36"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="athearth">AtHearth</SelectItem>
+                    <SelectItem value="management">Management Co.</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="mt-3">
+              <label className="text-sm font-medium">月額費用合計 / Monthly total</label>
+              <div className="flex gap-2">
+                <Input type="number" value={draft.monthlyTotal} onChange={(e) => setDraft({ ...draft, monthlyTotal: Number(e.target.value||0) })} />
+                <Button variant="outline" onClick={recalcMonthly}>Recalc</Button>
+              </div>
+            </div>
+          </div>
+          {/* One-time / 一回 */}
+          <div className="border rounded-lg p-4">
+            <h4 className="font-medium mb-3">One-time (initial) / 初期費用（概算）</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {numberInput("日割り家賃", draft.proratedRent, v => setDraft({ ...draft, proratedRent: v }))}
+              {numberInput("日割り管理費", draft.proratedMgmt, v => setDraft({ ...draft, proratedMgmt: v }))}
+              {numberInput("礼金 / Key money", draft.keyMoney, v => setDraft({ ...draft, keyMoney: v }))}
+              {numberInput("敷金 / Deposit", draft.deposit, v => setDraft({ ...draft, deposit: v }))}
+              {numberInput("仲介手数料 / Broker fee", draft.brokerFee, v => setDraft({ ...draft, brokerFee: v }))}
+              {numberInput("鍵交換費用 / Key exchange", draft.keyExchangeFee, v => setDraft({ ...draft, keyExchangeFee: v }))}
+              {numberInput("保証会社費用 / Guarantor fee", draft.guarantorFee, v => setDraft({ ...draft, guarantorFee: v }))}
+              {numberInput("火災保険料 / Insurance", draft.insuranceFee, v => setDraft({ ...draft, insuranceFee: v }))}
+              {numberInput("雑費 / Misc", draft.miscFee, v => setDraft({ ...draft, miscFee: v }))}
+            </div>
+            {/* Payee selectors */}
+            <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-gray-700">
+              {[
+                ["proratedRentPayee","Prorated rent"],
+                ["proratedMgmtPayee","Prorated mgmt"],
+                ["keyMoneyPayee","Key money"],
+                ["depositPayee","Deposit"],
+                ["advertisingFeePayee","Advertising"],
+                ["brokerFeePayee","Broker fee"],
+                ["keyExchangeFeePayee","Key exchange"],
+                ["insuranceFeePayee","Insurance"],
+                ["guarantorFeePayee","Guarantor fee"],
+                ["miscFeePayee","Misc"],
+              ].map(([field,label]) => (
+                <div key={String(field)} className="flex items-center justify-between gap-2">
+                  <span>{String(label)} payee</span>
+                  <Select value={(draft as any)[field] || "management"} onValueChange={(v) => setDraft({ ...draft, [field as any]: v as any })}>
+                    <SelectTrigger className="h-8 w-40"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="athearth">AtHearth</SelectItem>
+                      <SelectItem value="management">Management Co.</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3">
+              <label className="text-sm font-medium">初期費用合計 / Initial total</label>
+              <div className="flex gap-2">
+                <Input type="number" value={draft.initialTotal} onChange={(e) => setDraft({ ...draft, initialTotal: Number(e.target.value||0) })} />
+                <Button variant="outline" onClick={recalcInitial}>Recalc</Button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {numberInput("月額家賃 / Rent", draft.rentMonthly, v => setDraft(prev => { const next={ ...prev, rentMonthly: v }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next }))}
+          {numberInput("管理費 / Management fee", draft.managementFee, v => setDraft(prev => { const next={ ...prev, managementFee: v }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next }))}
+          <div>
+            <label className="text-sm font-medium">保証会社 月額料 / Guarantor monthly</label>
+            <div className="flex items-center gap-2">
+              <Select value={String(draft.guarantorMonthlyRatePercent)} onValueChange={(val) => setDraft(prev => { const next={ ...prev, guarantorMonthlyRatePercent: (val === "2" ? 2 : 1) as 1 | 2 }; next.monthlyTotal = (next.rentMonthly||0)+(next.managementFee||0)+computeGuarantorMonthly(next); return next })}>
+                <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1%</SelectItem>
+                  <SelectItem value="2">2%</SelectItem>
+                </SelectContent>
+              </Select>
+              <span className="text-sm text-gray-700">= ¥ {computeGuarantorMonthly(draft).toLocaleString()}</span>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium">月額費用合計 / Monthly total</label>
+            <div className="flex gap-2">
+              <Input type="number" value={draft.monthlyTotal} onChange={(e) => setDraft({ ...draft, monthlyTotal: Number(e.target.value||0) })} />
+              <Button variant="outline" onClick={recalcMonthly}>Recalc</Button>
+            </div>
+          </div>
+        </div>
+
+        {/* 旧ブロックは統合済み */}
+
+        <div>
+          <label className="text-sm font-medium">その他費用（テキスト）/ Other fees text</label>
+          <Input value={draft.otherFeesText} onChange={(e) => setDraft({ ...draft, otherFeesText: e.target.value })} placeholder="清掃費：44,000円、エアコン清掃費：22,000円" />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {numberInput("光熱費概算", draft.utilitiesEstimate, v => setDraft({ ...draft, utilitiesEstimate: v }))}
+          {numberInput("敷金償却", draft.depositForfeit, v => setDraft({ ...draft, depositForfeit: v }))}
+          {numberInput("フリーレント月数", draft.freeRentMonths, v => setDraft({ ...draft, freeRentMonths: v }))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium">固定期間契約 / Fixed term</label>
+            <Input value={draft.contractFixedTerm} onChange={(e) => setDraft({ ...draft, contractFixedTerm: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">フリーレント / Free rent</label>
+            <Input value={draft.freeRent} onChange={(e) => setDraft({ ...draft, freeRent: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">更新料 / Renewal fee</label>
+            <Input value={draft.renewalFeeText} onChange={(e) => setDraft({ ...draft, renewalFeeText: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">入居条件 / Move-in conditions</label>
+            <Input value={draft.moveInConditions} onChange={(e) => setDraft({ ...draft, moveInConditions: e.target.value })} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium">保証 / Guarantee</label>
+            <Input value={draft.guaranteeText} onChange={(e) => setDraft({ ...draft, guaranteeText: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">維持費 / Maintenance</label>
+            <Input value={draft.maintenanceText} onChange={(e) => setDraft({ ...draft, maintenanceText: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">クレジットカード決済 / Credit card</label>
+            <Input value={draft.creditCardText} onChange={(e) => setDraft({ ...draft, creditCardText: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">交渉 / Negotiation</label>
+            <Input value={draft.negotiationText} onChange={(e) => setDraft({ ...draft, negotiationText: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">フリーレント詳細</label>
+            <Input value={draft.freeRentDetail} onChange={(e) => setDraft({ ...draft, freeRentDetail: e.target.value })} />
+          </div>
+          <div>
+            <label className="text-sm font-medium">入居保証 / Move-in guarantee</label>
+            <Textarea rows={2} value={draft.moveInGuaranteeText} onChange={(e) => setDraft({ ...draft, moveInGuaranteeText: e.target.value })} />
+          </div>
+        </div>
+
+        {/* 旧初期費用合計も上部へ移動済み */}
+
+        <div className="pt-2">
+          <Button onClick={save} className="w-full">Save Invoice / 請求を保存</Button>
+        </div>
+      </CardContent>
+    </Card>
+  )
 }
 
 // Document data with detailed specifications
@@ -237,20 +619,33 @@ const PrimaryTabs = ({
   activeTab: string
   onTabChange: (tab: string) => void
 }) => {
+  const items = [
+    { id: "Payment", en: "Payment", jp: "支払い" },
+    { id: "Documents", en: "Documents", jp: "書類" },
+    { id: "Contract place & time / 契約場所と日時", en: "Contract place & time", jp: "契約場所と日時" },
+  ]
   return (
-    <div className="flex border-b border-gray-200">
-      {["Payment", "Appointment", "Documents"].map((tab) => (
-        <button
-          key={tab}
-          onClick={() => onTabChange(tab)}
-          className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors ${
-            activeTab === tab
-              ? "border-emerald-500 text-emerald-600"
-              : "border-transparent text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          {tab}
-        </button>
+    <div className="flex items-stretch border-b border-gray-200">
+      {items.map((it, idx) => (
+        <>
+          <button
+            key={it.id}
+            onClick={() => onTabChange(it.id)}
+            className={`px-6 py-3 font-medium text-sm border-b-2 transition-colors ${
+              activeTab === it.id
+                ? "border-emerald-500 text-emerald-600"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}
+          >
+            <span className="leading-tight flex flex-col">
+              <span>{it.en}</span>
+              <span className="text-xs text-gray-500">{it.jp}</span>
+            </span>
+          </button>
+          {idx < items.length - 1 && (
+            <div className="flex items-center text-gray-400">&nbsp;&gt;&nbsp;</div>
+          )}
+        </>
       ))}
     </div>
   )
@@ -270,27 +665,101 @@ const SubTabs = ({
 }) => {
   return (
     <div className="flex space-x-1 overflow-x-auto py-2 border-b border-gray-100">
-      {items.map((item) => {
+      {items.map((item, idx) => {
         const status = documentStatuses[item.id]?.status || "unchecked"
+        const isActive = activeTab === item.id
+        const isAgreed = status === "agreed"
         return (
           <button
             key={item.id}
             onClick={() => onTabChange(item.id)}
             className={`
               flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap
-              transition-colors ${
-                activeTab === item.id ? "bg-emerald-100 text-emerald-700" : "text-gray-600 hover:bg-gray-100"
-              }
+              transition-colors ${isActive ? "bg-emerald-100 text-emerald-700" : isAgreed ? "bg-emerald-50 text-emerald-700" : "text-gray-600 hover:bg-gray-100"}
             `}
           >
-            <span>{item.title}</span>
-            {status === "agreed" && <Check className="w-4 h-4 text-emerald-600" />}
+            <span className="leading-tight flex flex-col text-left">
+              <span>{`${idx + 1}. ${item.title}`}</span>
+              <span className="text-xs text-gray-500">{`${idx + 1}. ${item.titleJp}`}</span>
+            </span>
+            {isAgreed && <Check className="w-4 h-4 text-emerald-600" />}
           </button>
         )
       })}
     </div>
   )
 }
+
+// Top progress bar (color-only) for Documents
+const DocumentProgressBar = ({
+  items,
+  activeTab,
+  onTabChange,
+  documentStatuses,
+}: {
+  items: typeof DOCUMENTS
+  activeTab: string
+  onTabChange: (tab: string) => void
+  documentStatuses: Record<string, DocumentStatus>
+}) => {
+  return (
+    <div className="px-6 pt-2">
+      <div className="flex items-center gap-2">
+        {items.map((item, idx) => {
+          const status = documentStatuses[item.id]?.status || "unchecked"
+          const isActive = activeTab === item.id
+          const color = status === "agreed" ? "bg-emerald-500" : isActive ? "bg-emerald-300" : "bg-gray-300"
+          return (
+            <button
+              key={item.id}
+              onClick={() => onTabChange(item.id)}
+              className={`h-2 flex-1 rounded-full ${color}`}
+              title={`${idx + 1}. ${item.title} / ${item.titleJp}`}
+              aria-label={`${idx + 1}. ${item.title}`}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// Lightweight action/done hint
+const ActionHint = ({
+  emoji,
+  actionEN,
+  actionJP,
+  doneEN,
+  doneJP,
+  done,
+}: {
+  emoji: string
+  actionEN: string
+  actionJP: string
+  doneEN: string
+  doneJP: string
+  done: boolean
+}) => (
+  <div className={`mb-4 rounded-xl border p-4 ${done ? "border-emerald-300 bg-emerald-50" : "border-sky-200 bg-sky-50"}`}>
+    <div className="text-sm">
+      <div className="font-semibold flex items-center gap-2">
+        <span>{emoji}</span>
+        <span>{done ? "Done / 完了" : "Action / やること"}</span>
+      </div>
+      {!done ? (
+        <div className="mt-1">
+          <div>{actionEN}</div>
+          <div className="text-gray-700">{actionJP}</div>
+        </div>
+      ) : (
+        <div className="mt-1">
+          <div>✅ {doneEN}</div>
+          <div className="text-gray-700">✅ {doneJP}</div>
+        </div>
+      )}
+    </div>
+  </div>
+)
 
 // PDF Modal Component
 const PDFModal = ({
@@ -347,8 +816,12 @@ const DriveLinkInput = ({
   internalNote: string
   onInternalNoteChange: (value: string) => void
 }) => {
+  const { toast } = useToast()
   return (
     <div className="space-y-4">
+      <div className="text-xs text-gray-600 bg-yellow-50 border border-yellow-200 rounded-md p-2">
+        この参照ファイルはテナントにも表示され、同時に社内のLLMが読み取り・下の入力欄を自動下書きします。人間が微調整し「保存」を押して確定してください。
+      </div>
       <div className="flex space-x-2">
         <Input
           placeholder="Google Drive link..."
@@ -390,6 +863,21 @@ const DriveLinkInput = ({
         onChange={(e) => onInternalNoteChange(e.target.value)}
         rows={3}
       />
+
+      {/* モック: LLM下書きトリガー */}
+      <div className="flex justify-end">
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            console.log("LLM autofill simulated for this section")
+            // 実際はAPI呼び出しでdiffを返す。ここでは通知のみ。
+            toast({ title: "Auto-fill started", description: "LLM が書類を解析し下書きを作成中（モック）" })
+          }}
+        >
+          Run Auto-fill (LLM) / 自動下書き（モック）
+        </Button>
+      </div>
     </div>
   )
 }
@@ -661,8 +1149,9 @@ const MeetingPlace = ({
 export default function PaymentContract() {
   const { toast } = useToast()
   const [view, setView] = useState<"tenant" | "admin">("tenant")
+  const SAFE = process.env.NEXT_PUBLIC_STEP5_SAFE_MODE === 'true'
   const [primaryTab, setPrimaryTab] = useState("Payment")
-  const [activeSubTab, setActiveSubTab] = useState("overview")
+  const [activeSubTab, setActiveSubTab] = useState<DocTab>("overview")
   const [documentStatuses, setDocumentStatuses] = useState<Record<string, DocumentStatus>>(() => {
     const saved = typeof window !== 'undefined' ? localStorage.getItem('rental-documents') : null
     const parsed = saved ? JSON.parse(saved) : {}
@@ -711,6 +1200,38 @@ export default function PaymentContract() {
     time: { start: "10:00", end: "19:00" },
     status: "pending"
   })
+
+  // Invoice data state
+  const [invoiceData, setInvoiceData] = useState<InvoiceData>(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('rental-invoice-data') : null
+    return saved ? JSON.parse(saved) : defaultInvoiceData
+  })
+
+  // SAFEモード用: Payment 表示用のドラフト（既存キーは不変更。新キーのみ使用可）
+  const [paymentData, setPaymentData] = useState<PaymentData>(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('rental-payment-data') : null
+    return saved ? JSON.parse(saved) : {
+      mgmtTotalDue: 735000,
+      mgmtBank: {
+        bankName: "Rakuten Bank",
+        branch: "Jazz Branch (203)",
+        accountType: "ordinary",
+        accountNumber: "1234567",
+        beneficiary: "Tokyo Property Management Co., Ltd."
+      },
+      athearthTotalDue: 50000,
+      athearthNote: "AtHearth fee details and admin note"
+    }
+  })
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('rental-payment-data', JSON.stringify(paymentData))
+    }
+  }, [paymentData])
+
+  useEffect(() => {
+    localStorage.setItem('rental-invoice-data', JSON.stringify(invoiceData))
+  }, [invoiceData])
 
   // Sample data for overview and lease
   const [overviewData] = useState<OverviewData>({
@@ -1007,6 +1528,7 @@ export default function PaymentContract() {
   const updateOverview = (diff: Partial<OverviewData>) => {
     console.log("Update overview:", diff)
     // TODO: API call to update overview data
+    toast({ title: "Saved / 保存しました", description: "Overview updated / 概要を更新しました" })
   }
 
   const updateLeaseData = async (diff: Partial<LeaseData>) => {
@@ -1014,28 +1536,33 @@ export default function PaymentContract() {
     // TODO: API call to update lease data
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 500))
+    toast({ title: "Saved / 保存しました", description: "Lease updated / 契約情報を更新しました" })
   }
 
   const updateImportantMattersData = async (diff: Partial<ImportantMattersData>) => {
     console.log("Update important matters data:", diff)
     // TODO: API call to update important matters data
+    toast({ title: "Saved / 保存しました", description: "Important Matters updated / 重要事項を更新しました" })
   }
 
   const updateTokyoRuleData = async (diff: Partial<TokyoRuleData>) => {
     console.log("Update Tokyo Rule data:", diff)
     // TODO: API call to update Tokyo Rule data
+    toast({ title: "Saved / 保存しました", description: "Tokyo Rule updated / 東京ルールを更新しました" })
   }
 
   const updateGuaranteeData = async (diff: Partial<GuaranteeData>) => {
     setGuaranteeData(prev => ({ ...prev, ...diff }))
     console.log("Update Guarantee data:", diff)
     // TODO: API call to update Guarantee data
+    toast({ title: "Saved / 保存しました", description: "Rent Guarantee updated / 保証会社情報を更新しました" })
   }
 
   const updateFireInsuranceData = async (diff: Partial<FireInsuranceData>) => {
     setFireInsuranceData(prev => ({ ...prev, ...diff }))
     console.log("Update Fire Insurance data:", diff)
     // TODO: API call to update Fire Insurance data
+    toast({ title: "Saved / 保存しました", description: "Fire Insurance updated / 火災保険情報を更新しました" })
   }
 
   // New function for Step 5 overhaul
@@ -1044,13 +1571,11 @@ export default function PaymentContract() {
     console.log("Save appointment:", diff)
     // TODO: API call to save appointment data
     
-    if (diff.status === "approved") {
-      toast({
-        title: "Appointment Approved",
-        description: "Tenant has been notified of the appointment details.",
-      })
-      console.log("Send notification")
-    }
+    toast({
+      title: "Appointment saved / 予定を保存しました",
+      description: "Changes are visible to tenant. / 変更は入居者画面にも反映されます。",
+    })
+    console.log("Send notification")
   }
 
   const isAllAgreed = DOCUMENTS.every((doc) => documentStatuses[doc.id]?.status === "agreed")
@@ -1059,17 +1584,28 @@ export default function PaymentContract() {
 
   const themeClass = view === "tenant" ? "bg-emerald-50" : "bg-teal-50"
 
+  // Documents 完了判定（ActionHint 用）
+  const documentsAllTagged = (() => {
+    const allDocsTagged = DOCUMENTS.every(d => (documentStatuses[d.id]?.tag || "pending") !== "pending")
+    const allLeaseSectionsTagged = Object.values(documentStatuses.lease?.sectionTags || {}).every(tag => tag !== "pending")
+    const allImportantSectionsTagged = Object.values(importantSectionTags).every(tag => tag !== "pending")
+    const allTokyoSectionsTagged = Object.values(documentStatuses["tokyo-rule"]?.sectionTags || {}).every(tag => tag !== "pending")
+    const allRentGuaranteeSectionsTagged = Object.values(documentStatuses["rent-guarantee"]?.sectionTags || {}).every(tag => tag !== "pending")
+    const allFireSectionsTagged = Object.values(documentStatuses["fire"]?.sectionTags || {}).every(tag => tag !== "pending")
+    return allDocsTagged && allLeaseSectionsTagged && allImportantSectionsTagged && allTokyoSectionsTagged && allRentGuaranteeSectionsTagged && allFireSectionsTagged
+  })()
+
   return (
     <div className={`min-h-screen ${themeClass}`}>
       {/* Header */}
       <div className="bg-white shadow-sm">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <StepTracker current={5} />
         </div>
       </div>
 
       {/* View Toggle (for demo) */}
-      <div className="max-w-6xl mx-auto p-4">
+      <div className="max-w-7xl mx-auto p-4">
         <div className="flex space-x-2 mb-4">
           <Button variant={view === "tenant" ? "default" : "outline"} size="sm" onClick={() => setView("tenant")}>
             Tenant View
@@ -1082,16 +1618,15 @@ export default function PaymentContract() {
 
       {/* Banner for Tenant View */}
       {view === "tenant" && (
-        <div className="bg-emerald-100 border border-emerald-200 rounded-2xl mx-4 mb-6 p-4">
-          <div className="flex items-start space-x-3">
-            <FileText className="w-6 h-6 text-emerald-600 mt-0.5" />
-            <div>
-              <p className="font-medium text-emerald-800">
-                🇺🇸 Here's a quick outline of what we'll cover on signing day.  
-                Tag each section as "Reviewed" or "Need to Ask" so the appointment can be faster.
+        <div className="bg-emerald-100 border border-emerald-200 rounded-2xl max-w-7xl mx-auto mb-6 p-5 text-center text-[15px]">
+          <div className="flex items-center justify-center space-x-3">
+            <FileText className="w-6 h-6 text-emerald-600" />
+            <div className="text-center">
+              <p className="font-semibold text-emerald-900">
+                🇺🇸 Here's a quick outline of what we'll cover on signing day. Tag each section as "Reviewed" or "Need to Ask" so the appointment can be faster. Items marked as ASK will be explained in extra detail during the appointment.
               </p>
-              <p className="text-emerald-700 mt-1">
-                🇯🇵 当日の説明内容をざっくりまとめました。各セクションを「確認済み」または「当日質問あり」にタグ付けしてください。
+              <p className="text-emerald-800 mt-1">
+                🇯🇵 当日の説明内容をざっくりまとめました。各セクションを「確認済み」または「当日質問あり」にタグ付けしてください。ASK を付けた項目は当日に重点的にご説明します。
               </p>
             </div>
           </div>
@@ -1099,15 +1634,44 @@ export default function PaymentContract() {
       )}
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 pb-8">
+      <div className="max-w-[1200px] lg:max-w-[1280px] xl:max-w-[1400px] mx-auto px-4 pb-8">
         <Card className="rounded-2xl shadow-sm">
           <div className="border-b">
             <PrimaryTabs activeTab={primaryTab} onTabChange={setPrimaryTab} />
           </div>
 
+          {primaryTab === "Payment" && SAFE && (
+            <div className="p-6">
+              <ActionHint
+                emoji="💳"
+                actionEN='Complete both payments (management & AtHearth), then tap "Mark as Paid" for each.'
+                actionJP="管理会社とAtHearthの2件を支払い、各行の「支払い完了」を押してください。"
+                doneEN="All payments confirmed. You’re set for the next step."
+                doneJP="すべての支払いを確認しました。次のステップへ進めます。"
+                done={documentStatuses?.invoice?.status === "agreed"}
+              />
+              <PaymentCard
+                data={paymentData}
+                view={view}
+                onSave={(diff) => {
+                  setPaymentData(prev => ({ ...prev, ...diff }))
+                  toast({ title: "Saved / 保存しました", description: "Payment info updated / 支払い情報を更新しました" })
+                }}
+              />
+            </div>
+          )}
+
           {primaryTab === "Documents" && (
             <>
               <div className="p-6">
+                <ActionHint
+                  emoji="📄"
+                  actionEN='Open each document, skim key points, then tag "Reviewed" or "Ask later". Tag all before signing.'
+                  actionJP='各書類の要点を確認し、"Reviewed" / "Ask later" を選択。署名前に全てタグ付けしてください。'
+                  doneEN='All sections tagged. We’ll cover your "Ask later" items in detail at the appointment.'
+                  doneJP='全セクションのタグ付けが完了しました。"Ask later" の項目は当日に詳しく説明します。'
+                  done={documentsAllTagged}
+                />
                 {/* Drive Folder Button */}
                 <DriveFolderButton url={documentsFolderUrl} />
                 
@@ -1127,13 +1691,18 @@ export default function PaymentContract() {
                 )}
               </div>
               
+              {/* 上部プログレスバーは不要（タブの背景色で状態を表現） */}
               <div className="p-4 border-b">
-                <SubTabs
-                  items={DOCUMENTS}
-                  activeTab={activeSubTab}
-                  onTabChange={setActiveSubTab}
-                  documentStatuses={documentStatuses}
-                />
+                {SAFE ? (
+                  <ContractDocsNav active={activeSubTab} onChange={(d) => setActiveSubTab(d)} />
+                ) : (
+                  <SubTabs
+                    items={DOCUMENTS}
+                    activeTab={activeSubTab}
+                    onTabChange={(tab) => setActiveSubTab(tab as DocTab)}
+                    documentStatuses={documentStatuses}
+                  />
+                )}
               </div>
 
               <div className="p-6">
@@ -1142,6 +1711,15 @@ export default function PaymentContract() {
                   <div className="space-y-6">
                     {activeSubTab === "overview" && (
                       <>
+                        {/* --- ADD: Overview top message (read-only) --- */}
+                        <ReadOnlyBanner
+                          emoji="🧭"
+                          titleEn="Overview / Contract snapshot (read-only)"
+                          titleJp="契約概要（参照専用）"
+                          noteEn="This is a read-only snapshot of who/what/where for your contract. Skim the key facts and tag this section “Reviewed” or “Ask later.” Changes are managed by the agent."
+                          noteJp="契約の「だれ・なに・どこ」をまとめた参照専用スナップショットです。主要情報をざっと確認し、「Reviewed」または「Ask later」を選択してください。修正は管理側で行います。"
+                          tone="amber"
+                        />
                         <OverviewCard
                           data={overviewData}
                           view={view}
@@ -1154,6 +1732,77 @@ export default function PaymentContract() {
                           />
                         )}
                       </>
+                    )}
+                    {activeSubTab === "invoice" && (
+                      <Card className="rounded-2xl">
+                        <CardHeader>
+                          <CardTitle>費用情報 / Cost Summary</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          {/* --- ADD: Invoice top message (read-only + CTA) --- */}
+                          <ReadOnlyBanner
+                            emoji="💳"
+                            titleEn="Cost Summary (read-only)"
+                            titleJp="費用サマリー（参照専用）"
+                            noteEn="This page shows monthly and initial costs for review. Actual payments are handled in the Payment tab. Tag this section “Reviewed” or “Ask later.” If any amount or payee looks wrong, mark Ask later."
+                            noteJp="月額費用・初期費用の確認ページです。支払い操作は「Payment」タブで行います。内容を確認し「Reviewed」または「Ask later」を選択してください。金額や支払先に不明点があれば Ask later にしてください。"
+                            ctaLabel="Go to Payment / 支払い画面へ"
+                            onCta={() => setPrimaryTab("Payment")}
+                            tone="amber"
+                          />
+
+                          {/* 既存の金額サマリーUI（そのまま） */}
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                              <h4 className="font-medium mb-2">月額費用</h4>
+                              <p className="text-2xl font-semibold">¥ {invoiceData.monthlyTotal.toLocaleString()}</p>
+                              <div className="mt-3 text-sm text-gray-700 space-y-1">
+                                <div>家賃: ¥ {invoiceData.rentMonthly.toLocaleString()}</div>
+                                <div>管理費: ¥ {invoiceData.managementFee.toLocaleString()}</div>
+                                <div>
+                                  保証会社月額({invoiceData.guarantorMonthlyRatePercent || 0}%): ¥ {
+                                    Math.round(((invoiceData.rentMonthly||0) + (invoiceData.managementFee||0)) * ((invoiceData.guarantorMonthlyRatePercent||0) as number) / 100).toLocaleString()
+                                  }
+                                </div>
+                              </div>
+                            </div>
+                            <div>
+                              <h4 className="font-medium mb-2">入居時にかかる一回限りの費用 (概算)</h4>
+                              <p className="text-2xl font-semibold">¥ {invoiceData.initialTotal.toLocaleString()}</p>
+                              <div className="mt-3 text-sm text-gray-700 space-y-1">
+                                <div>日割り家賃: ¥ {invoiceData.proratedRent.toLocaleString()}</div>
+                                <div>日割りメンテナンス料: ¥ {invoiceData.proratedMgmt.toLocaleString()}</div>
+                                <div>敷金: ¥ {invoiceData.deposit.toLocaleString()}</div>
+                                <div>礼金: ¥ {invoiceData.keyMoney.toLocaleString()}</div>
+                                <div>鍵交換費用: ¥ {invoiceData.keyExchangeFee.toLocaleString()}</div>
+                                <div>保証会社費用: ¥ {invoiceData.guarantorFee.toLocaleString()}</div>
+                                <div>火災保険料 (概算): ¥ {invoiceData.insuranceFee.toLocaleString()}</div>
+                                <div>仲介手数料: ¥ {invoiceData.brokerFee.toLocaleString()}</div>
+                                <div>雑費: ¥ {invoiceData.miscFee.toLocaleString()}</div>
+                              </div>
+                              {invoiceData.otherFeesText && (
+                                <p className="text-sm text-gray-600 mt-2">追加費用詳細: {invoiceData.otherFeesText}</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-700">
+                            <div>
+                              <div>固定期間契約: {invoiceData.contractFixedTerm}</div>
+                              <div>フリーレント: {invoiceData.freeRent}</div>
+                              <div>入居条件: {invoiceData.moveInConditions}</div>
+                            </div>
+                            <div>
+                              <div>敷金償却 (適用の場合): ¥ {invoiceData.depositForfeit.toLocaleString()}</div>
+                              <div>雑費: ¥ {invoiceData.miscFee.toLocaleString()}</div>
+                            </div>
+                          </div>
+                          {/* Read-only notice for Documents > Invoice */}
+                          <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+                            <div><strong>Read-only:</strong> Payments are handled in the <em>Payment</em> tab.</div>
+                            <div>参照専用：支払い操作は「Payment」タブで行います。</div>
+                          </div>
+                        </CardContent>
+                      </Card>
                     )}
                     
                     {activeSubTab === "lease" && (
@@ -1215,8 +1864,32 @@ export default function PaymentContract() {
                       </>
                     )}
 
-                    {activeSubTab === "rent-guarantee" && (
+                      {activeSubTab === "rent-guarantee" && (
                       <>
+                         {/* Admin-only quick control to mirror monthly guarantor rate (keeps Invoice as source of truth) */}
+                         {view === ("admin" as typeof view) && (
+                           <Card className="rounded-2xl">
+                             <CardHeader>
+                               <CardTitle>Guarantor Monthly Fee Rate / 月次料率（1% or 2%）</CardTitle>
+                             </CardHeader>
+                             <CardContent className="flex items-center gap-3">
+                               <span className="text-sm text-gray-700">Current: {invoiceData.guarantorMonthlyRatePercent}%</span>
+                               <Select
+                                 value={String(invoiceData.guarantorMonthlyRatePercent)}
+                                 onValueChange={(v) => {
+                                   setInvoiceData(prev => ({ ...prev, guarantorMonthlyRatePercent: (v === '2' ? 2 : 1) as 1 | 2, monthlyTotal: (prev.rentMonthly||0)+(prev.managementFee||0)+Math.round(((prev.rentMonthly||0)+(prev.managementFee||0))*((v==='2'?2:1))/100) }))
+                                   toast({ title: "Saved / 保存しました", description: "Guarantor monthly rate updated / 月次料率を更新しました" })
+                                 }}
+                               >
+                                 <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                                 <SelectContent>
+                                   <SelectItem value="1">1%</SelectItem>
+                                   <SelectItem value="2">2%</SelectItem>
+                                 </SelectContent>
+                               </Select>
+                             </CardContent>
+                           </Card>
+                         )}
                         <RentGuaranteeCard
                           data={guaranteeData}
                           view={view}
@@ -1257,7 +1930,7 @@ export default function PaymentContract() {
                       </>
                     )}
 
-                    {currentDocument && !["overview", "lease", "important", "tokyo-rule", "rent-guarantee", "fire"].includes(activeSubTab) && (
+                    {currentDocument && !["overview", "invoice", "lease", "important", "tokyo-rule", "rent-guarantee", "fire"].includes(activeSubTab) && (
                       <DocumentCard
                         document={currentDocument}
                         status={documentStatuses[currentDocument.id] || { id: currentDocument.id, tag: "pending", status: "unchecked" }}
@@ -1266,22 +1939,133 @@ export default function PaymentContract() {
                       />
                     )}
 
-                    <MeetingPlace place={meetingPlace} />
+                    {/* Signing-day checklist for tenant view */}
+                    <Card className="rounded-2xl">
+                      <CardHeader>
+                        <CardTitle>Signing-day checklist / 契約当日に確認すべき項目</CardTitle>
+                      </CardHeader>
+                      <CardContent className="text-sm text-gray-700 space-y-2">
+                    {DOCUMENTS.map((doc) => {
+                      // ドキュメント全体タグ
+                      const tag = documentStatuses[doc.id]?.tag || "pending"
+                      const sectionTags = documentStatuses[doc.id]?.sectionTags || {}
+                      const okArr = Object.entries(sectionTags).filter(([,v]) => v === "reviewed").map(([k]) => k)
+                      const askArr = Object.entries(sectionTags).filter(([,v]) => v === "needAsk").map(([k]) => k)
+                      const hasAny = tag !== "pending" || okArr.length > 0 || askArr.length > 0
+                      if (!hasAny) return null
+                      return (
+                        <div key={doc.id} className="py-2 border-b last:border-b-0">
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">{`${DOCUMENTS.findIndex(d => d.id === doc.id) + 1}. ${doc.title}`}</span>
+                            {tag !== "pending" && (
+                              <span className={tag === "reviewed" ? "text-emerald-600" : "text-amber-600"}>
+                                {tag === "reviewed" ? "OK / 確認" : "ASK / 質問"}
+                              </span>
+                            )}
+                          </div>
+                          {(okArr.length > 0 || askArr.length > 0) && (() => {
+                            // 並び順と表示ラベル（特に Tokyo Rule は 1〜 の数字で表示）
+                            const orderForTokyo = ["A1","A2","A3","A4","B1","B2","B3","C1","C2"]
+                            const idx = (k: string) => {
+                              const i = orderForTokyo.indexOf(k)
+                              return i === -1 ? 999 : i
+                            }
+                            const mapLabel = (k: string) => {
+                              const tokyoMap: Record<string,string> = { A1:"1", A2:"2", A3:"3", A4:"4", B1:"5", B2:"6", B3:"7", C1:"8", C2:"9" }
+                              return doc.id === "tokyo-rule" ? tokyoMap[k] || k : k
+                            }
+                            const fmt = (arr: string[]) => arr
+                              .slice()
+                              .sort((a,b)=> doc.id === "tokyo-rule" ? idx(a)-idx(b) : a.localeCompare(b))
+                              .map(k => `(${mapLabel(k)})`)
+                              .join(", ")
+                            return (
+                              <div className="mt-1 text-xs text-gray-700 space-y-1">
+                                <div>
+                                  <span className="font-semibold">OK:</span> {okArr.length} {okArr.length>0 && <span> / {fmt(okArr)}</span>}
+                                </div>
+                                <div className="text-amber-700">
+                                  <span className="font-semibold">ASK:</span> {askArr.length} {askArr.length>0 && <span> / {fmt(askArr)}</span>}
+                                </div>
+                              </div>
+                            )
+                          })()}
+                        </div>
+                      )
+                    })}
+                        {!DOCUMENTS.some(d => (documentStatuses[d.id]?.tag || "pending") !== "pending") && (
+                          <p className="text-gray-500">未選択です。各セクションで OK / ASK を選んでください。</p>
+                        )}
+                      </CardContent>
+                    </Card>
                   </div>
                 ) : (
                   // Admin View
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div className="lg:col-span-2 space-y-6">
-                      <MeetingPlace place={meetingPlace} onPlaceChange={setMeetingPlace} isEditable={true} />
+                  <div className="grid grid-cols-1 gap-6">
+                    <div className="space-y-6">
+                      {/* Universal file upload controls at top of each section */}
+                      <Card className="rounded-2xl">
+                        <CardHeader>
+                          <CardTitle>Attachments / 参照ファイル</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <DriveLinkInput
+                            value={documentStatuses[activeSubTab]?.driveLink || ""}
+                            onChange={(value) => updateDocumentStatus(activeSubTab, { driveLink: value })}
+                            uploadStatus={documentStatuses[activeSubTab]?.uploadStatus || "Not Uploaded"}
+                            onUploadStatusChange={(status) => updateDocumentStatus(activeSubTab, { uploadStatus: status as any })}
+                            sendToTenant={documentStatuses[activeSubTab]?.sendToTenant || false}
+                            onSendToTenantChange={(value) => updateDocumentStatus(activeSubTab, { sendToTenant: value })}
+                            internalNote={documentStatuses[activeSubTab]?.internalNote || ""}
+                            onInternalNoteChange={(value) => updateDocumentStatus(activeSubTab, { internalNote: value })}
+                          />
+                        </CardContent>
+                      </Card>
+
+                      {/* Removed MeetingPlace below Documents in admin view as well */}
 
                       {activeSubTab === "overview" && (
-                        <OverviewCard
-                          data={overviewData}
-                          view={view}
-                          onSaveOverview={updateOverview}
-                        />
+                        <>
+                          {/* --- ADD: Overview top message (read-only) --- */}
+                          <ReadOnlyBanner
+                            emoji="🧭"
+                            titleEn="Overview / Contract snapshot (read-only)"
+                            titleJp="契約概要（参照専用）"
+                            noteEn="This is a read-only snapshot of who/what/where for your contract. Skim the key facts and tag this section “Reviewed” or “Ask later.” Changes are managed by the agent."
+                            noteJp="契約の「だれ・なに・どこ」をまとめた参照専用スナップショットです。主要情報をざっと確認し、「Reviewed」または「Ask later」を選択してください。修正は管理側で行います。"
+                            tone="amber"
+                          />
+                          <OverviewCard
+                            data={overviewData}
+                            view={view}
+                            onSaveOverview={updateOverview}
+                          />
+                        </>
                       )}
                       
+                      {activeSubTab === "invoice" && (
+                        <>
+                          {/* --- ADD: Invoice top message (read-only + CTA) --- */}
+                          <ReadOnlyBanner
+                            emoji="💳"
+                            titleEn="Cost Summary (read-only)"
+                            titleJp="費用サマリー（参照専用）"
+                            noteEn="This page shows monthly and initial costs for review. Actual payments are handled in the Payment tab. Tag this section “Reviewed” or “Ask later.” If any amount or payee looks wrong, mark Ask later."
+                            noteJp="月額費用・初期費用の確認ページです。支払い操作は「Payment」タブで行います。内容を確認し「Reviewed」または「Ask later」を選択してください。金額や支払先に不明点があれば Ask later にしてください。"
+                            ctaLabel="Go to Payment / 支払い画面へ"
+                            onCta={() => setPrimaryTab("Payment")}
+                            tone="amber"
+                          />
+                          <InvoiceEditor 
+                            data={invoiceData} 
+                            onSave={(d) => {
+                              setInvoiceData(prev => ({ ...prev, ...d }))
+                              toast({ title: "Saved / 保存しました", description: "Invoice updated / 請求情報を更新しました" })
+                            }} 
+                          />
+                        </>
+                      )}
+
                       {activeSubTab === "lease" && (
                         <LeaseAgreementEditor
                           data={leaseData}
@@ -1310,7 +2094,52 @@ export default function PaymentContract() {
                         />
                       )}
 
-                      {currentDocument && !["overview", "lease", "important", "tokyo-rule", "rent-guarantee"].includes(activeSubTab) && (
+                      {activeSubTab === "rent-guarantee" && (
+                        <>
+                          <Card className="rounded-2xl">
+                            <CardHeader>
+                              <CardTitle>Guarantor Monthly Fee Rate / 月次料率（1% or 2%）</CardTitle>
+                            </CardHeader>
+                            <CardContent className="flex items-center gap-3">
+                              <span className="text-sm text-gray-700">Current: {invoiceData.guarantorMonthlyRatePercent}%</span>
+                              <Select
+                                value={String(invoiceData.guarantorMonthlyRatePercent)}
+                                onValueChange={(v) => {
+                                  setInvoiceData(prev => ({ ...prev, guarantorMonthlyRatePercent: (v === '2' ? 2 : 1) as 1 | 2, monthlyTotal: (prev.rentMonthly||0)+(prev.managementFee||0)+Math.round(((prev.rentMonthly||0)+(prev.managementFee||0))*((v==='2'?2:1))/100) }))
+                                  toast({ title: "Saved / 保存しました", description: "Guarantor monthly rate updated / 月次料率を更新しました" })
+                                }}
+                              >
+                                <SelectTrigger className="w-24"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="1">1%</SelectItem>
+                                  <SelectItem value="2">2%</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </CardContent>
+                          </Card>
+                          <RentGuaranteeCard
+                            data={guaranteeData}
+                            view="admin"
+                            status={documentStatuses["rent-guarantee"]?.status === "agreed" ? "agreed" : "pending"}
+                            onSave={updateGuaranteeData}
+                          />
+                        </>
+                      )}
+
+                      {activeSubTab === "fire" && (
+                        <FireInsuranceCard
+                          data={fireInsuranceData}
+                          view="admin"
+                          onAgree={() => handleAgree("fire")}
+                          onSave={updateFireInsuranceData}
+                          tag={documentStatuses["fire"]?.tag || "pending"}
+                          onTagChange={(tag) => handleTagChange("fire", tag)}
+                          onSectionTagChange={handleFireTagChange}
+                          sectionTags={documentStatuses["fire"]?.sectionTags || {}}
+                        />
+                      )}
+
+                      {currentDocument && !["overview", "invoice", "lease", "important", "tokyo-rule", "rent-guarantee", "fire"].includes(activeSubTab) && (
                         <Card className="rounded-2xl">
                           <CardHeader>
                             <CardTitle>{currentDocument.title}</CardTitle>
@@ -1338,177 +2167,109 @@ export default function PaymentContract() {
                       )}
                     </div>
 
-                    {/* Admin Sidebar */}
-                    <div className="space-y-4">
-                      <Card className="rounded-2xl">
-                        <CardHeader>
-                          <CardTitle className="text-lg flex items-center space-x-2">
-                            <User className="w-5 h-5" />
-                            <span>Tenant Info</span>
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                          <div>
-                            <p className="text-sm font-medium">John Smith</p>
-                            <p className="text-sm text-gray-600">john.smith@email.com</p>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium">Property</p>
-                            <p className="text-sm text-gray-600">Shibuya 2LDK</p>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      <Card className="rounded-2xl">
-                        <CardHeader>
-                          <CardTitle className="text-lg">Document Status</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="space-y-2">
-                            {DOCUMENTS.map((doc) => {
-                              const docStatus = documentStatuses[doc.id]
-                              const tag = docStatus?.tag || "pending"
-                              const tagMap = {
-                                reviewed: { label: "Reviewed", cls: "bg-emerald-500 text-white" },
-                                needAsk: { label: "Need Ask", cls: "bg-amber-400 text-white" },
-                                pending: { label: "Pending", cls: "bg-gray-200 text-gray-700" }
-                              }
-                              const badge = tagMap[tag]
-                              
-                              return (
-                                <div key={doc.id} className="flex items-center justify-between">
-                                  <span className="text-sm">{doc.title}</span>
-                                  <Badge className={badge.cls}>
-                                    {badge.label}
-                                  </Badge>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </div>
+                    {/* 管理画面の右側の進捗カードは廃止。上部の色バーに集約 */}
                   </div>
                 )}
               </div>
             </>
           )}
 
-          {primaryTab === "Appointment" && (
+          {primaryTab === "Contract place & time / 契約場所と日時" && (
             <div className="p-6">
-              {view === "admin" ? (
-                // Admin View
-                <div className="space-y-6">
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">Preferred slots (Tenant)</h3>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <p className="text-sm text-gray-600">Sample tenant preference: Weekdays 15:00-19:00</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <h4 className="font-medium text-gray-900">Delivery Method</h4>
-                    <div className="space-y-4">
-                      <div className="flex items-center space-x-3">
-                        <input
-                          type="radio"
-                          id="offline"
-                          checked={appointment.type === "offline"}
-                          onChange={() => saveAppointment({ type: "offline" })}
-                          className="h-4 w-4 text-emerald-600"
-                        />
-                        <label htmlFor="offline" className="font-medium">Offline hand-over</label>
-                      </div>
-                      
-                      {appointment.type === "offline" && (
-                        <div className="ml-7 space-y-4">
-                          <LocationInput
-                            value={appointment.location || ""}
-                            onChange={(value) => saveAppointment({ location: value })}
-                          />
-                          <TimePickerRange
-                            startTime={appointment.time?.start || "10:00"}
-                            endTime={appointment.time?.end || "19:00"}
-                                                       onStartTimeChange={(start) => saveAppointment({ time: { start, end: appointment.time?.end || "19:00" } })}
-                           onEndTimeChange={(end) => saveAppointment({ time: { start: appointment.time?.start || "10:00", end } })}
-                          />
-                        </div>
-                      )}
-
-                      <div className="flex items-center space-x-3">
-                        <input
-                          type="radio"
-                          id="online"
-                          checked={appointment.type === "online"}
-                          onChange={() => saveAppointment({ type: "online" })}
-                          className="h-4 w-4 text-emerald-600"
-                        />
-                        <label htmlFor="online" className="font-medium">Online (Letter Pack)</label>
-                      </div>
-                      
-                      {appointment.type === "online" && (
-                        <div className="ml-7 space-y-4">
-                          <LetterPackInput
-                            trackingNo={appointment.trackingNo || ""}
-                            etaDate={appointment.etaDate || ""}
-                            onTrackingNoChange={(value) => saveAppointment({ trackingNo: value })}
-                            onEtaDateChange={(value) => saveAppointment({ etaDate: value })}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <Button
-                      onClick={() => saveAppointment({ status: "approved" })}
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl"
-                    >
-                      Approve & Notify
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                // Tenant View
-                <div className="text-center py-8">
-                  {appointment.status === "approved" ? (
-                    <div className="space-y-4">
-                      <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
-                        <Check className="w-8 h-8 text-emerald-600" />
-                      </div>
-                      <h3 className="text-lg font-medium text-gray-900">🎉 Appointment confirmed!</h3>
-                      <div className="bg-gray-50 p-4 rounded-lg">
-                        <p className="font-medium">Type: {appointment.type === "offline" ? "Offline hand-over" : "Online (Letter Pack)"}</p>
-                        {appointment.type === "offline" ? (
-                          <>
-                            <p>Place: {appointment.location}</p>
-                            <p>Time: {appointment.time?.start} – {appointment.time?.end}</p>
-                          </>
-                        ) : (
-                          <>
-                            <p>Tracking No: {appointment.trackingNo}</p>
-                            <p>ETA Date: {appointment.etaDate}</p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <Clock className="w-16 h-16 text-gray-400 mx-auto" />
-                      <h3 className="text-lg font-medium text-gray-900">Pending approval by AtHearth</h3>
-                      <p className="text-gray-600">Your appointment request is being processed</p>
-                    </div>
-                  )}
-                </div>
-              )}
+              <ActionHint
+                emoji="📅"
+                actionEN='Check the confirmed time & place and add to your calendar. If anything’s off, tag "Ask later".'
+                actionJP='確定した日時・場所を確認し、カレンダーに保存してください。変更希望があれば "Ask later" を選択。'
+                doneEN="Appointment confirmed. See you at the set time (offline or online)."
+                doneJP="予約が確定しました。指定の時間に（対面／オンライン）でお会いしましょう。"
+                done={appointment?.status === "approved"}
+              />
+              {/* Use rich AppointmentCard for both views */}
+              <AppointmentCard
+                view={view}
+                data={{
+                  type: appointment.type,
+                  place: appointment.location || "",
+                  timeWindowStart: appointment.time?.start || "10:00",
+                  timeWindowEnd: appointment.time?.end || "19:00",
+                  mapUrl: "",
+                  requiredItems: [],
+                  requiredItemsNote: "",
+                }}
+                onSave={(diff) => {
+                  // Maintain separate local reflection for tenant while preserving existing state shape
+                  if (diff.type) saveAppointment({ type: diff.type as any })
+                  if (diff.place !== undefined) saveAppointment({ location: diff.place })
+                  if (diff.timeWindowStart || diff.timeWindowEnd) {
+                    saveAppointment({ time: { start: diff.timeWindowStart || appointment.time?.start || "10:00", end: diff.timeWindowEnd || appointment.time?.end || "19:00" } })
+                  }
+                  // mapUrl is used as Meeting URL when online
+                  if (diff.mapUrl !== undefined) saveAppointment({ location: diff.type === "online" ? diff.mapUrl : (diff.place || appointment.location) })
+                }}
+              />
             </div>
           )}
 
           {primaryTab === "Payment" && (
-            <div className="p-6">
-              <div className="text-center py-12">
-                <CreditCard className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">Payment Section</h3>
-                <p className="text-gray-600">Payment processing interface would be implemented here</p>
-              </div>
+            <div className="p-6 space-y-8">
+              {/* Tenant View: Two tabs for payees */}
+              {view === "tenant" ? (
+                <Card className="rounded-2xl">
+                  <CardHeader>
+                    <CardTitle className="flex items-center justify-center space-x-6">
+                      <span>Payment</span>
+                      <span className="text-gray-400">/</span>
+                      <span>支払い</span>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {/* 簡潔表示: 管理会社とアットハースの要約のみ */}
+                    <div className="space-y-6">
+                      <div className="border rounded-xl p-4">
+                        <h3 className="text-lg font-semibold mb-2">Management-Company Payment</h3>
+                        <p className="text-sm text-gray-700">EN: Please transfer the total amount to the management company's bank account.<br/>JP: 管理会社指定口座へ合計金額をお振込みください。</p>
+                      </div>
+                      <div className="border rounded-xl p-4">
+                        <h3 className="text-lg font-semibold mb-2">AtHearth Fee</h3>
+                        <p className="text-sm text-gray-700">EN: Pay AtHearth service fee (brokerage, etc.).<br/>JP: アットハースへのサービス料（仲介等）をお支払いください。</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                  // Admin view: editable hints + upload
+                <div className="grid grid-cols-1 gap-6">
+                  <div className="space-y-6">
+                    <Card className="rounded-2xl">
+                      <CardHeader>
+                        <CardTitle>Management Company Payment / 管理会社への支払い</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3 text-sm">
+                        <p>
+                          管理会社から届いた請求書の金額・口座情報が上記テナント画面の表示と一致しているか確認してください。
+                        </p>
+                        <p>
+                          請求書PDFは以下の「参照ファイル」にアップロードしてください。内部メモ欄に確認者・確認日を残してください。
+                        </p>
+                      </CardContent>
+                    </Card>
+                    <Card className="rounded-2xl">
+                      <CardHeader>
+                        <CardTitle>AtHearth Fee / アットハース支払い</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3 text-sm">
+                        <p>
+                          アットハース(株)への請求は、月額賃料（Rent）のみを対象に税込1.1倍（消費税10%）+ 事務手数料 ¥5,500 を加算して計上してください。
+                        </p>
+                        <p>
+                          詳細の根拠・社内ルールは社内資料を参照してください。
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                  {/* 右カラムの重複Attachmentsは削除（各セクション内で個別に表示） */}
+                </div>
+              )}
             </div>
           )}
         </Card>
@@ -1516,7 +2277,7 @@ export default function PaymentContract() {
         {/* Continue Button for Tenant */}
         {view === "tenant" && primaryTab === "Documents" && isAllAgreed && (
           <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4">
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-7xl mx-auto">
               <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-2xl">
                 Continue to Next Step
               </Button>
