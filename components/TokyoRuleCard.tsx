@@ -154,27 +154,27 @@ export default function TokyoRuleCard({
         {view === "tenant" && (
           <>
             {/* Top Banner */}
-            <Alert className="mb-6 border-blue-200 bg-blue-50">
-              <Info className="h-4 w-4 text-blue-600" />
-              <AlertDescription className="text-blue-800">
-                <strong>🛡️ Tokyo Rule guideline protects you from unfair charges. Preview core points; tag each section as 'Reviewed' or 'Need to Ask'.</strong><br/>
-                <span className="text-blue-700">🛡️ 東京ルールガイドラインは不当な請求からあなたを守ります。要点を確認し、各セクションを「確認済み」または「当日質問あり」にタグ付けしてください。</span>
+            <Alert className="mb-6 border-amber-200 bg-amber-50">
+              <Info className="h-4 w-4 text-amber-600" />
+              <AlertDescription className="text-amber-900">
+                <strong>🛡️ Tokyo Rule guideline for fair deposit deductions. Review A (Tenant pays), B (Landlord pays), and C (Support & evidence), then tag any items you want to clarify.</strong><br/>
+                <span className="text-amber-800">🛡️ 敷金精算の目安となる東京都のガイドラインです。A（借主負担）・B（貸主負担）・C（サポート／根拠）を確認し、確認したい箇所にタグ付けしてください。</span>
               </AlertDescription>
             </Alert>
 
             <Tabs value={tokyoCat} onValueChange={(value) => setTokyoCat(value as "A" | "B" | "C")}>
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="A" className="flex flex-col">
-                  <span>A Tenant</span>
-                  <span className="text-xs text-gray-500">Tenant Pays / 借主負担</span>
+                  <span>Tenant Pays</span>
+                  <span className="text-xs text-gray-500">借主負担</span>
                 </TabsTrigger>
                 <TabsTrigger value="B" className="flex flex-col">
-                  <span>B Landlord</span>
-                  <span className="text-xs text-gray-500">Landlord Pays / 貸主負担</span>
+                  <span>Landlord Pays</span>
+                  <span className="text-xs text-gray-500">貸主負担</span>
                 </TabsTrigger>
                 <TabsTrigger value="C" className="flex flex-col">
-                  <span>C Support</span>
-                  <span className="text-xs text-gray-500">Support & Evidence / サポート・証拠</span>
+                  <span>Support & Evidence</span>
+                  <span className="text-xs text-gray-500">サポート・証拠</span>
                 </TabsTrigger>
               </TabsList>
 
@@ -184,12 +184,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="A1">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        A1. Move-in Evidence / 入居時確認
+                        (1) Move-in Evidence / 入居時確認
                         <Badge variant="outline">Photo / 写真</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.A1 === "needAsk" ? "bg-amber-50" : tags.A1 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Photos & checklist within 14 days of move-in"
                           jp="入居から14日以内に写真＆チェックシート"
@@ -211,12 +211,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="A2">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        A2. Daily Cleaning / 日常清掃
+                        (2) Daily Cleaning / 日常清掃
                         <Badge variant="outline">Routine / 日常</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.A2 === "needAsk" ? "bg-amber-50" : tags.A2 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Light bulbs, gaskets, valve repairs can be done by tenant"
                           jp="電球・パッキン・バルブ修理は借主が対応可能"
@@ -238,12 +238,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="A3">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        A3. Exit Fee Cap / 退去清掃費上限
+                        (3) Exit Fee Cap / 退去清掃費上限
                         <Badge variant="outline">Cap / 上限</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.A3 === "needAsk" ? "bg-amber-50" : tags.A3 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en={`Maximum cleaning fee: ¥${data.exitCleaningCapYen?.toLocaleString()}`}
                           jp={`清掃費上限：¥${data.exitCleaningCapYen?.toLocaleString()}`}
@@ -265,12 +265,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="A4">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        A4. Damage / 損傷
+                        (4) Damage / 損傷
                         <Badge variant="outline">Repair / 修繕</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.A4 === "needAsk" ? "bg-amber-50" : tags.A4 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Tenant-caused scratches, dents, holes require restoration"
                           jp="借主が付けた傷・凹み・穴は原状回復が必要"
@@ -288,6 +288,7 @@ export default function TokyoRuleCard({
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
+                {/* Local per-category summary is redundant with global checklist → 削除 */}
               </TabsContent>
 
               <TabsContent value="B" className="mt-4">
@@ -296,12 +297,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="B1">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        B1. Natural Wear / 通常損耗
+                        (1) Natural Wear / 通常損耗
                         <Badge variant="outline">Free / 無料</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.B1 === "needAsk" ? "bg-amber-50" : tags.B1 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Sun fade, dust, minor pin holes = No charge"
                           jp="日焼け・埃・画鋲穴程度 = 請求不可"
@@ -323,12 +324,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="B2">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        B2. Equipment Life / 設備寿命
+                        (2) Equipment Life / 設備寿命
                         <Badge variant="outline">Lifespan / 寿命</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.B2 === "needAsk" ? "bg-amber-50" : tags.B2 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Wallpaper 6 years, flooring 5 years → No replacement charge"
                           jp="壁紙6年、床材5年 → 交換費用請求不可"
@@ -350,12 +351,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="B3">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        B3. Excess Charge Block / 過剰請求防止
+                        (3) Excess Charge Block / 過剰請求防止
                         <Badge variant="outline">Protection / 保護</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.B3 === "needAsk" ? "bg-amber-50" : tags.B3 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en="Past case: 'Wallpaper fading' charged to tenant → Now ¥0"
                           jp="過去事例：「壁紙の色あせ」を借主負担 → 現在は0円"
@@ -373,6 +374,7 @@ export default function TokyoRuleCard({
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
+                {/* Local per-category summary is redundant with global checklist → 削除 */}
               </TabsContent>
 
               <TabsContent value="C" className="mt-4">
@@ -381,12 +383,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="C1">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        C1. Dispute Flow / 紛争解決フロー
+                        (1) Dispute Flow / 紛争解決フロー
                         <Badge variant="outline">Process / 手順</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.C1 === "needAsk" ? "bg-amber-50" : tags.C1 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en={`① Management company → ② Tokyo ADR: ${data.disputeContact}`}
                           jp={`➊管理会社 → ➋東京ADR：${data.disputeContact}`}
@@ -408,12 +410,12 @@ export default function TokyoRuleCard({
                   <AccordionItem value="C2">
                     <AccordionTrigger>
                       <span className="flex items-center gap-2">
-                        C2. Doc Storage / 資料保管
+                        (2) Doc Storage / 資料保管
                         <Badge variant="outline">Evidence / 証拠</Badge>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-2 list-disc list-inside">
+                      <ul className={`space-y-2 list-disc list-inside ${tags.C2 === "needAsk" ? "bg-amber-50" : tags.C2 === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                         <BulletPoint
                           en={`Documentation & mediation: ${data.adrURL}`}
                           jp={`資料・調停サービス：${data.adrURL}`}
@@ -431,6 +433,7 @@ export default function TokyoRuleCard({
                     </AccordionContent>
                   </AccordionItem>
                 </Accordion>
+                {/* Local per-category summary is redundant with global checklist → 削除 */}
               </TabsContent>
             </Tabs>
           </>

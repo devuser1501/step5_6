@@ -158,26 +158,26 @@ export default function LeaseAgreementCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {/* Top Banner */}
+        {/* Top Banner (e署名文言を削除し、事前確認ドラフトの案内へ) */}
         <Alert className="mb-6 border-yellow-200 bg-yellow-50">
           <AlertTriangle className="h-4 w-4 text-yellow-600" />
           <AlertDescription className="text-yellow-800">
-            <strong>📜 Final lease draft. Review & continue to e-signature on the next screen.</strong><br/>
-            <span className="text-yellow-700">📜 賃貸借契約書（ドラフト）。内容を確認し、次の画面で電子署名に進んでください。</span>
+            <strong>📜 Draft for pre-review. Please read key clauses and tag each section as “Reviewed” or “Ask later”. Signing will take place in person on the appointment day.</strong><br/>
+            <span className="text-yellow-700">📜 事前確認用のドラフトです。主要条項を確認し、各セクションを「Reviewed」または「Ask later」でタグ付けしてください。署名は当日の対面で行います。</span>
           </AlertDescription>
         </Alert>
 
         <Accordion type="multiple" className="w-full">
-          {/* I. 契約期間 / Term */}
+          {/* 1. 契約期間 / Term */}
           <AccordionItem value="term">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                I. {LEASE_I18N.sections.term.title}
+                (1) {LEASE_I18N.sections.term.title}
                 <StatusBadge status={getSectionStatus("term")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.term === "needAsk" ? "bg-amber-50" : sectionTags.term === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <BulletPoint
                   en={`Term: ${startDate.en} – ${endDate.en} (2-year regular lease)`}
                   jp={`契約期間：${startDate.jp}〜${endDate.jp}（普通借家2年）`}
@@ -197,16 +197,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* II. 解約通知 / Termination Notice */}
+          {/* 2. 解約通知 / Termination Notice */}
           <AccordionItem value="notice">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                II. {LEASE_I18N.sections.notice.title}
+                (2) {LEASE_I18N.sections.notice.title}
                 <StatusBadge status={getSectionStatus("notice")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.notice === "needAsk" ? "bg-amber-50" : sectionTags.notice === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <EditableField
                   field="noticeTenantDays"
                   editComponent={
@@ -263,16 +263,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* III. 短期解約違約金 / Early-Termination Penalty */}
+          {/* 3. 短期解約違約金 / Early-Termination Penalty */}
           <AccordionItem value="penalty">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                III. {LEASE_I18N.sections.penalty.title}
+                (3) {LEASE_I18N.sections.penalty.title}
                 <StatusBadge status={getSectionStatus("penalty")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.penalty === "needAsk" ? "bg-amber-50" : sectionTags.penalty === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <EditableField
                   field="penaltyWithin1YrMonths"
                   editComponent={
@@ -326,16 +326,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* IV. 更新料 / Renewal Fee */}
+          {/* 4. 更新料 / Renewal Fee */}
           <AccordionItem value="renewal">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                IV. {LEASE_I18N.sections.renewal.title}
+                (4) {LEASE_I18N.sections.renewal.title}
                 <StatusBadge status={getSectionStatus("renewal")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.renewal === "needAsk" ? "bg-amber-50" : sectionTags.renewal === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <EditableField
                   field="renewalFeeMonths"
                   editComponent={
@@ -369,16 +369,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* V. 家賃・支払方法 / Rent & Payment */}
+          {/* 5. 家賃・支払方法 / Rent & Payment */}
           <AccordionItem value="rent">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                V. {LEASE_I18N.sections.rent.title}
+                (5) {LEASE_I18N.sections.rent.title}
                 <StatusBadge status={getSectionStatus("rent")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.rent === "needAsk" ? "bg-amber-50" : sectionTags.rent === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <BulletPoint
                   en={`Monthly rent: ${formatCurrency(data.rent)}`}
                   jp={`月額賃料：${formatCurrency(data.rent)}`}
@@ -406,16 +406,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* VI. 保証会社 / Guarantor */}
+          {/* 6. 保証会社 / Guarantor */}
           <AccordionItem value="guarantor">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                VI. {LEASE_I18N.sections.guarantor.title}
+                (6) {LEASE_I18N.sections.guarantor.title}
                 <StatusBadge status={getSectionStatus("guarantor")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.guarantor === "needAsk" ? "bg-amber-50" : sectionTags.guarantor === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <BulletPoint
                   en={`Guarantor (CASA): ${data.guarantorInitialPercent}% initial fee`}
                   jp={`保証会社（CASA）：初回保証料${data.guarantorInitialPercent}%`}
@@ -439,16 +439,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* VII. 禁止事項 / Prohibited Acts */}
+          {/* 7. 禁止事項 / Prohibited Acts */}
           <AccordionItem value="prohibited">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                VII. {LEASE_I18N.sections.prohibited.title}
+                (7) {LEASE_I18N.sections.prohibited.title}
                 <StatusBadge status={getSectionStatus("prohibited")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.prohibited === "needAsk" ? "bg-amber-50" : sectionTags.prohibited === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 {data.prohibited.map((item, index) => (
                   <BulletPoint
                     key={index}
@@ -471,16 +471,16 @@ export default function LeaseAgreementCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* VIII. 修繕・原状回復 / Repairs & Restoration */}
+          {/* 8. 修繕・原状回復 / Repairs & Restoration */}
           <AccordionItem value="repairs">
             <AccordionTrigger className="flex items-center justify-between">
               <span className="flex items-center gap-2">
-                VIII. {LEASE_I18N.sections.repairs.title}
+                (8) {LEASE_I18N.sections.repairs.title}
                 <StatusBadge status={getSectionStatus("repairs")} />
               </span>
             </AccordionTrigger>
             <AccordionContent>
-              <ul className="space-y-2 list-disc list-inside">
+              <ul className={`space-y-2 list-disc list-inside ${sectionTags.repairs === "needAsk" ? "bg-amber-50" : sectionTags.repairs === "reviewed" ? "bg-emerald-50" : ""} p-2 rounded-md`}>
                 <BulletPoint
                   en={data.landlordRepair}
                   jp="通常損耗・経年劣化：貸主負担"
@@ -509,6 +509,8 @@ export default function LeaseAgreementCard({
           </AccordionItem>
         </Accordion>
 
+        {/* Per-section summary is redundant with global Signing-day checklist → 削除 */}
+
                 {/* Tenant Agreement Section */}
         {view === "tenant" && (
           <div className="mt-6 p-4 bg-yellow-50 rounded-lg space-y-4">
@@ -522,7 +524,7 @@ export default function LeaseAgreementCard({
                 htmlFor="terms"
                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >
-                I have read and agree to the lease terms / 契約条項を読み、同意します
+                I have read and understood the key points / 要点を理解しました
               </label>
             </div>
             
@@ -534,7 +536,7 @@ export default function LeaseAgreementCard({
               {status === "agreed" ? (
                 <>
                   <Check className="mr-2 h-4 w-4" />
-                  Signed / 署名済み
+                  Confirmed / 確認済み
                 </>
               ) : (
                 "Proceed to e-Signature"

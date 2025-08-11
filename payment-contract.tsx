@@ -1181,6 +1181,14 @@ export default function PaymentContract() {
   const [pdfModalOpen, setPdfModalOpen] = useState(false)
   const [pdfModalTitle, setPdfModalTitle] = useState("")
   const [questionModalOpen, setQuestionModalOpen] = useState(false)
+
+  // POLISH: テナント側に詳細支払い情報を表示するための機能フラグ
+  const [polishPaymentEnabled, setPolishPaymentEnabled] = useState(false)
+  useEffect(() => {
+    const envOn = process.env.NEXT_PUBLIC_POLISH_PAYMENT_TENANT === 'true'
+    const lsOn = typeof window !== 'undefined' && localStorage.getItem('POLISH_PAYMENT') === 'true'
+    setPolishPaymentEnabled(Boolean(envOn || lsOn))
+  }, [])
   
   // Save document statuses to localStorage
   useEffect(() => {
@@ -2234,7 +2242,7 @@ export default function PaymentContract() {
 
           {primaryTab === "Payment" && (
             <div className="p-6 space-y-8">
-              {/* Tenant View: Two tabs for payees */}
+              {/* Tenant View: 既存の簡潔表示 + （POLISH時のみ）詳細PaymentCard */}
               {view === "tenant" ? (
                 <Card className="rounded-2xl">
                   <CardHeader>
@@ -2256,6 +2264,20 @@ export default function PaymentContract() {
                         <p className="text-sm text-gray-700">EN: Pay AtHearth service fee (brokerage, etc.).<br/>JP: アットハースへのサービス料（仲介等）をお支払いください。</p>
                       </div>
                     </div>
+
+                    {/* POLISHフラグON時のみ、テナントにも詳細を表示（追加のみ・既存文言は保持）*/}
+                    {polishPaymentEnabled && (
+                      <div className="mt-6 border-t pt-6">
+                        <div className="mb-3 text-sm text-gray-600">
+                          詳細の支払い内訳と口座情報（参照専用）/ Detailed payment breakdown & bank info (read-only)
+                        </div>
+                        <PaymentCard
+                          data={paymentData}
+                          view="tenant"
+                          onSave={undefined}
+                        />
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ) : (

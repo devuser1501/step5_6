@@ -15,9 +15,9 @@ export default function SectionTagButtons({
   onChange: (sectionKey: string, newTag: DocTag) => void
 }) {
   const def = {
-    reviewed: { label: "Reviewed / 確認済み", cls: "bg-emerald-500 text-white" },
-    needAsk:  { label: "Need Help / 当日質問", cls: "bg-amber-400 text-white" },
-    pending:  { label: "Pending / 未確認",    cls: "bg-gray-300 text-gray-700" },
+    reviewed: { label: "OK / 確認", cls: "bg-emerald-500 text-white" },
+    needAsk:  { label: "ASK / 質問", cls: "bg-amber-400 text-white" },
+    pending:  { label: "待ち / 未確認",    cls: "bg-gray-300 text-gray-700" },
   }
 
   return (
@@ -29,10 +29,10 @@ export default function SectionTagButtons({
           size="sm"
           disabled={tag === "reviewed"}
           onClick={() => onChange(sectionKey, "reviewed")}
-          className="flex items-center gap-1"
+          className="flex items-center gap-1 hover:bg-emerald-500 hover:text-white"
         >
           <Check className="w-4 h-4" />
-          Mark as Reviewed
+          OK
         </Button>
 
         <Button 
@@ -40,10 +40,10 @@ export default function SectionTagButtons({
           variant="outline"
           disabled={tag === "needAsk"}
           onClick={() => onChange(sectionKey, "needAsk")}
-          className="flex items-center gap-1"
+          className="flex items-center gap-1 hover:bg-amber-400 hover:text-white"
         >
           <HelpCircle className="w-4 h-4" />
-          Need to Ask
+          ASK
         </Button>
       </div>
     </div>

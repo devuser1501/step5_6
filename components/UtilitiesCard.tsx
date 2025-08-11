@@ -194,14 +194,11 @@ export default function UtilitiesCard({
                     </div>
                     
                     {data.elecGasUrl && (
-                      <Button
-                        variant="outline"
-                        onClick={() => window.open(data.elecGasUrl, '_blank')}
-                        className="w-full"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Apply for Gas & Electricity
-                      </Button>
+                      <div className="p-3 bg-white border rounded text-sm text-gray-700">
+                        <div className="font-medium mb-1">Apply online / オンライン申込</div>
+                        <div className="text-xs text-gray-600 mb-2">以下URLをブラウザで開き、ご自身で申込を完了してください。</div>
+                        <a href={data.elecGasUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline break-all">{data.elecGasUrl}</a>
+                      </div>
                     )}
                   </div>
                   <SectionTagButtons
@@ -233,14 +230,10 @@ export default function UtilitiesCard({
                     </div>
                     
                     {data.waterUrl && (
-                      <Button
-                        variant="outline"
-                        onClick={() => window.open(data.waterUrl, '_blank')}
-                        className="w-full"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Water Service Information
-                      </Button>
+                      <div className="p-3 bg-white border rounded text-sm text-gray-700">
+                        <div className="font-medium mb-1">Check details / 詳細確認</div>
+                        <a href={data.waterUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline break-all">{data.waterUrl}</a>
+                      </div>
                     )}
                   </div>
                   <SectionTagButtons
@@ -308,14 +301,10 @@ export default function UtilitiesCard({
                     </div>
                     
                     {data.moverUrl && (
-                      <Button
-                        variant="outline"
-                        onClick={() => window.open(data.moverUrl, '_blank')}
-                        className="w-full"
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Find Moving Services
-                      </Button>
+                      <div className="p-3 bg-white border rounded text-sm text-gray-700">
+                        <div className="font-medium mb-1">Book online / オンライン予約</div>
+                        <a href={data.moverUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline break-all">{data.moverUrl}</a>
+                      </div>
                     )}
                   </div>
                   <SectionTagButtons

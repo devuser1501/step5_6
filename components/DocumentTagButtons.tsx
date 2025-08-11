@@ -16,7 +16,7 @@ export default function DocumentTagButtons({
 }) {
   const def = {
     reviewed: { label: "Reviewed / 確認済み", cls: "bg-emerald-500 text-white" },
-    needAsk:  { label: "Need Help / 当日質問", cls: "bg-amber-400 text-white" },
+    needAsk:  { label: "Ask later / 後で質問", cls: "bg-amber-400 text-white" },
     pending:  { label: "Pending / 未確認",    cls: "bg-gray-300 text-gray-700" },
   }
   return (
@@ -29,7 +29,7 @@ export default function DocumentTagButtons({
         className="flex items-center gap-1"
       >
         <Check className="w-4 h-4" />
-        Mark as Reviewed
+        Reviewed
       </Button>
 
       <Button size="sm" variant="outline"
@@ -38,7 +38,7 @@ export default function DocumentTagButtons({
         className="flex items-center gap-1"
       >
         <HelpCircle className="w-4 h-4" />
-        Need to Ask
+        Ask later
       </Button>
     </div>
   )

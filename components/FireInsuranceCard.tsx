@@ -177,7 +177,7 @@ export default function FireInsuranceCard({
               <AccordionItem value="coverage">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Ⅰ. Coverage Overview / 補償概要
+                    (1) Coverage Overview / 補償概要
                     <Badge variant="outline">Essential / 必須</Badge>
                   </span>
                 </AccordionTrigger>
@@ -212,7 +212,7 @@ export default function FireInsuranceCard({
               <AccordionItem value="addons">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Ⅱ. Optional Add-ons / オプション特約
+                    (2) Optional Add-ons / オプション特約
                     <Badge variant="outline">Optional / 任意</Badge>
                   </span>
                 </AccordionTrigger>
@@ -243,7 +243,7 @@ export default function FireInsuranceCard({
               <AccordionItem value="application">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Ⅲ. How to Apply / 申込方法
+                    (3) How to Apply / 申込方法
                     <Badge variant="outline">Process / 手続き</Badge>
                   </span>
                 </AccordionTrigger>
@@ -278,7 +278,7 @@ export default function FireInsuranceCard({
               <AccordionItem value="renewal">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Ⅳ. Renewal & Refund / 更新・解約
+                    4. Renewal & Refund / 更新・解約
                     <Badge variant="outline">Important / 重要</Badge>
                   </span>
                 </AccordionTrigger>
@@ -305,6 +305,8 @@ export default function FireInsuranceCard({
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
+
+            {/* Per-card section summary removed; consolidated in global Summary card */}
 
             {/* CTA Area */}
             <div className="mt-6 space-y-4">
@@ -448,6 +450,44 @@ export default function FireInsuranceCard({
                   <span className={`font-medium ${data.earthquakeAddOn ? 'text-green-600' : 'text-gray-600'}`}>
                     {data.earthquakeAddOn ? '✓ Included' : '○ Not included'}
                   </span>
+                </EditableField>
+              </div>
+            </div>
+
+            {/* Liability & Belongings */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="liability" className="text-sm font-medium">Liability (¥) / 個人賠償</Label>
+                <EditableField
+                  field="liability"
+                  editComponent={
+                    <Input
+                      type="number"
+                      min="1000000"
+                      step="1000000"
+                      value={formData.liability}
+                      onChange={(e) => updateField("liability", parseInt(e.target.value) || 10000000)}
+                    />
+                  }
+                >
+                  <span className="font-medium">¥{data.liability.toLocaleString()}</span>
+                </EditableField>
+              </div>
+              <div>
+                <Label htmlFor="personalBelongings" className="text-sm font-medium">Belongings (¥) / 家財</Label>
+                <EditableField
+                  field="personalBelongings"
+                  editComponent={
+                    <Input
+                      type="number"
+                      min="0"
+                      step="100000"
+                      value={formData.personalBelongings}
+                      onChange={(e) => updateField("personalBelongings", parseInt(e.target.value) || 1000000)}
+                    />
+                  }
+                >
+                  <span className="font-medium">¥{data.personalBelongings.toLocaleString()}</span>
                 </EditableField>
               </div>
             </div>

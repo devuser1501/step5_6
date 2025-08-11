@@ -178,20 +178,20 @@ export default function ImportantMattersCard({
       </CardHeader>
       <CardContent>
         {/* Top Banner */}
-        <Alert className="mb-6 border-blue-200 bg-blue-50">
-          <Info className="h-4 w-4 text-blue-600" />
-          <AlertDescription className="text-blue-800">
-            <strong>📘 Pre-sign Check – Please preview the essentials before the final lease signing. When everything looks correct, tap Confirm to continue.</strong><br/>
-            <span className="text-blue-700">📘 本契約前の事前チェック – 要点をご確認ください。内容に問題がなければ 確認 を押して次へ進みます。</span>
+        <Alert className="mb-6 border-amber-200 bg-amber-50">
+          <Info className="h-4 w-4 text-amber-600" />
+          <AlertDescription className="text-amber-900">
+            <strong>📘 Legal briefing (Explanation of Important Matters). Skim each section and tag questions. We’ll confirm everything on the day—items tagged “Ask later” will be prioritized.</strong><br/>
+            <span className="text-amber-800">📘 法定の重要事項説明です。各項目を確認し、疑問点にタグ付けしてください。当日に内容を確認し、「Ask later」の項目を優先してご説明します。</span>
           </AlertDescription>
         </Alert>
 
         <Accordion type="multiple" className="w-full">
-          {/* I. Legal / Zoning */}
+          {/* 1. Legal / Zoning */}
           <AccordionItem value="legal">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                I. Legal / Zoning / 法令・用途地域
+                (1) Legal / Zoning / 法令・用途地域
                 <Badge variant="outline">Legal / 法定</Badge>
               </span>
             </AccordionTrigger>
@@ -216,11 +216,11 @@ export default function ImportantMattersCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* II. Risk / Hazard Map */}
+          {/* 2. Risk / Hazard Map */}
           <AccordionItem value="risk">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                II. Risk / Hazard Map / リスク・ハザードマップ
+                (2) Risk / Hazard Map / リスク・ハザードマップ
                 <Badge 
                   className={getFloodRiskColor(data.floodRiskLevel || data.floodRisk)}
                 >
@@ -249,11 +249,11 @@ export default function ImportantMattersCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* III. Building & Safety */}
+          {/* 3. Building & Safety */}
           <AccordionItem value="building">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                III. Building & Safety / 建物・安全性
+                (3) Building & Safety / 建物・安全性
                 <Badge variant="outline">Structure / 構造</Badge>
               </span>
             </AccordionTrigger>
@@ -282,11 +282,11 @@ export default function ImportantMattersCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* IV. Equipment & Repairs */}
+          {/* 4. Equipment & Repairs */}
           <AccordionItem value="equipment">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                IV. Equipment & Repairs / 設備・修繕
+                (4) Equipment & Repairs / 設備・修繕
                 <Badge variant="outline">Maintenance / 保守</Badge>
               </span>
             </AccordionTrigger>
@@ -314,11 +314,11 @@ export default function ImportantMattersCard({
             </AccordionContent>
           </AccordionItem>
 
-          {/* V. Psychological / Other */}
+          {/* 5. Psychological / Other */}
           <AccordionItem value="psycho">
             <AccordionTrigger>
               <span className="flex items-center gap-2">
-                V. Psychological / Other / 心理的瑕疵・その他
+                (5) Psychological / Other / 心理的瑕疵・その他
                 <Badge variant="outline">Special / 特記</Badge>
               </span>
             </AccordionTrigger>

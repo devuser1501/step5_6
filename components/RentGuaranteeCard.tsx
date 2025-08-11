@@ -20,6 +20,8 @@ export interface GuaranteeData {
   initialPercent: number   // 例: 50
   renewalFee: number       // 例: 10000
   coverage: string         // 既存文言そのまま
+  paymentMethod?: string   // 例: "Auto-debit on 27th..."
+  latePenalty?: string     // 例: "14.6% annual interest + ..."
 }
 
 export interface RentGuaranteeCardProps {
@@ -163,7 +165,7 @@ export default function RentGuaranteeCard({
               <AccordionItem value="keypoints">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Key Points / 重要ポイント
+                    (1) Key Points / 重要ポイント
                     <Badge variant="outline">Essential / 必須</Badge>
                   </span>
                 </AccordionTrigger>
@@ -186,12 +188,12 @@ export default function RentGuaranteeCard({
                       <span className="text-gray-600">カバー範囲：{data.coverage}</span>
                     </li>
                     <li>
-                      <strong>Payment method: Auto-debit on 27th (Online setup until complete, then convenience store)</strong><br />
-                      <span className="text-gray-600">支払方法：27日口座振替（登録完了まではコンビニ払込）</span>
+                      <strong>Payment method: {data.paymentMethod || "Auto-debit on 27th (Online setup until complete, then convenience store)"}</strong><br />
+                      <span className="text-gray-600">支払方法：{data.paymentMethod ? data.paymentMethod : "27日口座振替（登録完了まではコンビニ払込）"}</span>
                     </li>
                     <li>
-                      <strong>Late payment penalty: 14.6% annual interest + ¥300 re-billing fee</strong><br />
-                      <span className="text-gray-600">期日超過→年14.6%遅延損害金＋再請求手数料</span>
+                      <strong>Late payment penalty: {data.latePenalty || "14.6% annual interest + ¥300 re-billing fee"}</strong><br />
+                      <span className="text-gray-600">期日超過→{data.latePenalty ? data.latePenalty : "年14.6%遅延損害金＋再請求手数料"}</span>
                     </li>
                   </ul>
                   <SectionTagButtons
@@ -206,7 +208,7 @@ export default function RentGuaranteeCard({
               <AccordionItem value="summary">
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
-                    Summary / まとめ
+                    (2) Summary / まとめ
                     <Badge variant="outline">Process / 手続き</Badge>
                   </span>
                 </AccordionTrigger>
@@ -242,7 +244,7 @@ export default function RentGuaranteeCard({
                 <AccordionTrigger>
                   <span className="flex items-center gap-2">
                     <Phone className="h-4 w-4" />
-                    Phone Screening FAQ / 電話確認FAQ
+                    (3) Phone Screening FAQ / 電話確認FAQ
                     <Badge variant="outline">Interview / 審査</Badge>
                   </span>
                 </AccordionTrigger>
@@ -291,6 +293,7 @@ export default function RentGuaranteeCard({
                 </AccordionContent>
               </AccordionItem>
             </Accordion>
+            {/* Per-card section summary removed; consolidated in global Summary card */}
           </>
         )}
 
@@ -369,6 +372,64 @@ export default function RentGuaranteeCard({
                 }
               >
                 <span className="font-medium">¥{data.renewalFee.toLocaleString()}</span>
+              </EditableField>
+            </div>
+
+            {/* Coverage Text */}
+            <div>
+              <Label htmlFor="coverage" className="text-sm font-medium">
+                Coverage Text / 補償内容（表示テキスト）
+              </Label>
+              <EditableField
+                field="coverage"
+                editComponent={
+                  <Textarea
+                    rows={3}
+                    value={formData.coverage}
+                    onChange={(e) => updateField("coverage", e.target.value)}
+                    placeholder="例：未払い賃料、遅延損害金、立替費用 等"
+                  />
+                }
+              >
+                <span className="text-sm text-gray-700 whitespace-pre-line">{data.coverage}</span>
+              </EditableField>
+            </div>
+
+            {/* Payment Method */}
+            <div>
+              <Label htmlFor="paymentMethod" className="text-sm font-medium">
+                Payment Method / 支払方法
+              </Label>
+              <EditableField
+                field="paymentMethod"
+                editComponent={
+                  <Input
+                    value={formData.paymentMethod || ""}
+                    onChange={(e) => updateField("paymentMethod", e.target.value)}
+                    placeholder="Auto-debit on 27th (Online setup until complete, then convenience store)"
+                  />
+                }
+              >
+                <span className="text-sm text-gray-700">{data.paymentMethod || "Auto-debit on 27th (Online setup until complete, then convenience store)"}</span>
+              </EditableField>
+            </div>
+
+            {/* Late Penalty */}
+            <div>
+              <Label htmlFor="latePenalty" className="text-sm font-medium">
+                Late Payment Penalty / 遅延損害金
+              </Label>
+              <EditableField
+                field="latePenalty"
+                editComponent={
+                  <Input
+                    value={formData.latePenalty || ""}
+                    onChange={(e) => updateField("latePenalty", e.target.value)}
+                    placeholder="14.6% annual interest + ¥300 re-billing fee"
+                  />
+                }
+              >
+                <span className="text-sm text-gray-700">{data.latePenalty || "14.6% annual interest + ¥300 re-billing fee"}</span>
               </EditableField>
             </div>
           </div>

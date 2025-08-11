@@ -31,9 +31,9 @@ export default function DocumentCard({
   onPreview,
 }: DocumentCardProps) {
   const tagDef = {
-    reviewed: { label: "Reviewed / 確認済み", cls: "bg-emerald-500 text-white" },
-    needAsk:  { label: "Need Help / 当日質問", cls: "bg-amber-400 text-white" },
-    pending:  { label: "Pending / 未確認",    cls: "bg-gray-300 text-gray-700" }
+    reviewed: { label: "OK / 確認", cls: "bg-emerald-500 text-white" },
+    needAsk:  { label: "ASK / 質問", cls: "bg-amber-400 text-white" },
+    pending:  { label: "待ち / 未確認",    cls: "bg-gray-300 text-gray-700" }
   }
   const badge = tagDef[status.tag];
 
@@ -86,7 +86,7 @@ export default function DocumentCard({
             className="flex items-center gap-1"
           >
             <Check className="w-4 h-4" />
-            Mark as Reviewed
+            OK
           </Button>
 
           <Button
@@ -97,7 +97,7 @@ export default function DocumentCard({
             className="flex items-center gap-1"
           >
             <HelpCircle className="w-4 h-4" />
-            Need to Ask
+            ASK
           </Button>
         </div>
       </CardContent>

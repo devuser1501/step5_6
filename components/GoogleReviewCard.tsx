@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Star, Edit2, Save, ExternalLink, ToggleLeft, ToggleRight } from "lucide-react"
+import { Star, Edit2, Save, ToggleLeft, ToggleRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -236,14 +236,7 @@ export default function GoogleReviewCard({
                 </div>
                 <div className="flex-1">
                   <p className="font-medium">Open Google Review Page</p>
-                  <p className="text-sm text-gray-600 mb-3">Googleレビューページを開く</p>
-                  <Button
-                    onClick={() => window.open(data.reviewUrl, '_blank')}
-                    className="flex items-center gap-2"
-                  >
-                    <ExternalLink className="h-4 w-4" />
-                    Open Google Review
-                  </Button>
+                  <p className="text-sm text-gray-600">Googleレビューページを開いて他の人のレビューを参照する。</p>
                 </div>
               </div>
 
