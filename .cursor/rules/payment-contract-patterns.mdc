@@ -1,0 +1,95 @@
+---
+globs: payment-contract.tsx,**/components/*Card.tsx
+---
+# Payment Contract Component Patterns
+
+## Component Architecture
+The payment-contract.tsx serves as the main orchestrator for the rental contract flow. When modifying:
+
+1. **State Management Structure**
+   - `primaryTab`: Controls main navigation ("Payment", "Documents", "Contract place & time")
+   - `activeSubTab`: Controls document sub-navigation
+   - `documentStatuses`: Tracks agreement status for each document
+   - `view`: Switches between "tenant" and "admin" modes
+
+2. **Data Flow Pattern**
+   ```typescript
+   // Parent component manages state
+   const [data, setData] = useState<DataType>(initialData)
+   
+   // Pass to child with save handler
+   <ChildCard 
+     data={data}
+     view={view}
+     onSave={(diff) => {
+       setData(prev => ({ ...prev, ...diff }))
+       toast({ title: "Saved", description: "..." })
+     }}
+   />
+   ```
+
+3. **Document Status Tracking**
+   - Each document has: `tag` (pending/reviewed/needAsk), `status` (unchecked/agreed)
+   - Section-level tags stored in `sectionTags` object
+   - Persist to localStorage on every update
+
+4. **Conditional Rendering Pattern**
+   ```typescript
+   {primaryTab === "TabName" && (
+     SAFE ? (
+       // Simplified view
+     ) : (
+       // Full view with tenant/admin split
+     )
+   )}
+   ```
+
+## Card Component Guidelines
+When creating document cards:
+
+1. **Props Interface**
+   ```typescript
+   interface CardProps {
+     data: DataType
+     view: "tenant" | "admin"
+     onSave?: (updates: Partial<DataType>) => void
+   }
+   ```
+
+2. **Read-Only vs Editable**
+   - Tenant view: Display only, no onSave handler
+   - Admin view: Full editing with save callbacks
+
+3. **Section Tagging**
+   - Use DocumentTagButtons for section-level tags
+   - Emit tag changes through onSave callback
+
+4. **Bilingual Content Structure**
+   ```typescript
+   <div>
+     <span className="font-medium">{englishLabel}</span>
+     <span className="text-gray-500 ml-2">{japaneseLabel}</span>
+   </div>
+   ```
+
+## Action Hints Pattern
+Use ActionHint component for user guidance:
+```typescript
+<ActionHint
+  emoji="📄"
+  actionEN="English instruction"
+  actionJP="日本語の指示"
+  doneEN="Completion message"
+  doneJP="完了メッセージ"
+  done={boolean}
+/>
+```
+
+## Toast Notifications
+Always provide bilingual feedback:
+```typescript
+toast({ 
+  title: "Saved / 保存しました", 
+  description: "Details updated / 詳細を更新しました" 
+})
+```

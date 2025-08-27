@@ -1,0 +1,54 @@
+---
+globs: *.ts,*.tsx
+---
+# TypeScript & React Development Conventions
+
+## Import Organization
+1. React and Next.js imports first
+2. Third-party library imports
+3. Local component imports (with @ alias)
+4. Type imports last
+
+Example:
+```typescript
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { FileText, Check, Eye } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { type DocTag } from "./types"
+```
+
+## Component Structure
+- Use functional components with TypeScript interfaces
+- Define props interfaces inline or as separate type definitions
+- Prefer explicit return types for components
+
+## Naming Conventions
+- Components: PascalCase (e.g., `PaymentCard`, `ContractDocsNav`)
+- Props interfaces: ComponentNameProps or inline object types
+- Custom hooks: camelCase with 'use' prefix (e.g., `useAccountState`)
+- Constants: UPPER_SNAKE_CASE for configuration
+- File names: kebab-case for components, camelCase for utilities
+
+## State Management Patterns
+- Use const [state, setState] = useState<Type>() with explicit types
+- Initialize complex state with factory functions
+- Group related state updates
+
+## Bilingual Text Pattern
+Always provide both English and Japanese text:
+```typescript
+<span>Payment</span>
+<span className="text-gray-400">/</span>
+<span>支払い</span>
+```
+
+## Conditional Rendering
+- Use ternary operators for simple conditions
+- Use && for showing/hiding single elements
+- Extract complex conditions into descriptive variables
+
+## Style Classes
+- Use Tailwind CSS classes exclusively
+- Combine classes with template literals for conditional styling
+- Follow the existing spacing and sizing patterns (rounded-2xl, p-6, space-y-4)

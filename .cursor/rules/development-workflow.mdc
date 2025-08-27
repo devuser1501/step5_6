@@ -1,0 +1,64 @@
+---
+description: Development workflow guide for the AtHearth rental contract system
+---
+# Development Workflow Guide
+
+## Getting Started
+1. Use `pnpm` for package management (not npm or yarn)
+2. Run development server: `pnpm dev`
+3. Access at http://localhost:3000
+
+## Common Development Tasks
+
+### Adding New Tabs
+1. Add new tab definition in PrimaryTabs component in [payment-contract.tsx](mdc:payment-contract.tsx)
+2. Add corresponding content section with condition: `{primaryTab === "NewTab" && (...)}`
+3. Ensure both English and Japanese labels are provided
+
+### Creating New Document Cards
+1. Create component in [components/](mdc:components/) following pattern of existing cards
+2. Export type definitions for the data structure
+3. Import and use in payment-contract.tsx
+4. Add to document statuses tracking if needed
+
+### Modifying Payment Flow
+1. Check SAFE mode implementation for simplified vs detailed views
+2. Update both tenant (read-only) and admin (editable) views
+3. Test with different environment variable configurations
+
+### Working with Forms
+1. Use react-hook-form with zod validation
+2. Follow existing patterns in [components/appointment/](mdc:components/appointment/)
+3. Ensure bilingual error messages
+
+## Testing Checklist
+- [ ] Test in both tenant and admin views
+- [ ] Verify Japanese and English text display correctly
+- [ ] Check responsive design on mobile
+- [ ] Test with SAFE mode on/off
+- [ ] Verify localStorage persistence
+- [ ] Check all tab navigation works
+
+## Common Issues & Solutions
+
+### Tabs Not Switching
+- Check for duplicate primaryTab conditions
+- Ensure proper state updates in setPrimaryTab
+- Verify no conflicting conditional renders
+
+### Component Not Updating
+- Check localStorage keys for conflicts
+- Verify state dependencies in useEffect
+- Ensure proper key props in mapped components
+
+### Build Errors
+- Run `pnpm install` after pulling changes
+- Check for missing imports
+- Verify all TypeScript types are properly defined
+
+## Code Review Guidelines
+1. All text must be bilingual
+2. Follow existing component patterns
+3. Maintain consistent spacing (Tailwind classes)
+4. Document complex business logic
+5. Keep components focused and single-purpose

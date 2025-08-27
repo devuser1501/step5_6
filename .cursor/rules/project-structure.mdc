@@ -1,0 +1,46 @@
+---
+alwaysApply: true
+---
+# AtHearth Rental Contract System - Project Structure Guide
+
+## Main Entry Points
+- The main application entry is [app/page.tsx](mdc:app/page.tsx), which imports and renders the PaymentContract component
+- The core contract flow is implemented in [payment-contract.tsx](mdc:payment-contract.tsx) at the root level
+
+## Key Components Structure
+### Primary Tabs Navigation
+- **Payment (支払い)**: Handles management company and AtHearth fee payments
+- **Documents (書類)**: Contains 7 sub-documents with their own navigation
+- **Contract place & time (契約場所と日時)**: Appointment scheduling interface
+
+### Document Sub-Navigation (ContractDocsNav)
+1. Overview (契約概要)
+2. Invoice (請求書)
+3. Lease Agreement (賃貸借契約書)
+4. Important Matters (重要事項説明書)
+5. Tokyo Rule Sheet (東京ルール説明書)
+6. Rent Guarantee Agreement (家賃保証サービス契約書)
+7. Fire Insurance (火災保険)
+
+## View Modes
+- **Tenant View**: Read-only interface for tenants to review and confirm documents
+- **Admin View**: Full editing capabilities for staff members
+
+## Environment Variables
+- `NEXT_PUBLIC_STEP5_SAFE_MODE`: Controls simplified payment interface
+- `NEXT_PUBLIC_POLISH_PAYMENT_TENANT`: Enables detailed payment information for tenants
+
+## Component Organization
+- UI components: [components/ui/](mdc:components/ui/)
+- Document-specific cards: [components/](mdc:components/) (e.g., PaymentCard, LeaseAgreementCard)
+- Admin components: [components/admin/](mdc:components/admin/)
+- Appointment components: [components/appointment/](mdc:components/appointment/)
+
+## State Management
+- Uses React hooks (useState, useEffect) for local state
+- localStorage for persisting document statuses
+- Custom hooks in [hooks/](mdc:hooks/) directory
+
+## Language Support
+- Bilingual (English/Japanese) throughout the application
+- Japanese text is primary with English translations

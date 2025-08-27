@@ -1670,25 +1670,108 @@ export default function PaymentContract() {
             <PrimaryTabs activeTab={primaryTab} onTabChange={setPrimaryTab} />
           </div>
 
-          {primaryTab === "Payment" && SAFE && (
-            <div className="p-6">
-              <ActionHint
-                emoji="💳"
-                actionEN='Complete both payments (management & AtHearth), then tap "Mark as Paid" for each.'
-                actionJP="管理会社とAtHearthの2件を支払い、各行の「支払い完了」を押してください。"
-                doneEN="All payments confirmed. You’re set for the next step."
-                doneJP="すべての支払いを確認しました。次のステップへ進めます。"
-                done={documentStatuses?.invoice?.status === "agreed"}
-              />
-              <PaymentCard
-                data={paymentData}
-                view={view}
-                onSave={(diff) => {
-                  setPaymentData(prev => ({ ...prev, ...diff }))
-                  toast({ title: "Saved / 保存しました", description: "Payment info updated / 支払い情報を更新しました" })
-                }}
-              />
-            </div>
+          {primaryTab === "Payment" && (
+            SAFE ? (
+              <div className="p-6">
+                <ActionHint
+                  emoji="💳"
+                  actionEN='Complete both payments (management & AtHearth), then tap "Mark as Paid" for each.'
+                  actionJP="管理会社とAtHearthの2件を支払い、各行の「支払い完了」を押してください。"
+                  doneEN="All payments confirmed. You're set for the next step."
+                  doneJP="すべての支払いを確認しました。次のステップへ進めます。"
+                  done={documentStatuses?.invoice?.status === "agreed"}
+                />
+                <PaymentCard
+                  data={paymentData}
+                  view={view}
+                  onSave={(diff) => {
+                    setPaymentData(prev => ({ ...prev, ...diff }))
+                    toast({ title: "Saved / 保存しました", description: "Payment info updated / 支払い情報を更新しました" })
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="p-6 space-y-8">
+                {/* Tenant View: 既存の簡潔表示 + （POLISH時のみ）詳細PaymentCard */}
+                {view === "tenant" ? (
+                  <>
+                    <Card className="rounded-2xl border-2 border-emerald-400 bg-emerald-50">
+                      <CardHeader>
+                        <CardTitle className="flex items-center justify-center space-x-6">
+                          <span>Payment</span>
+                          <span className="text-gray-400">/</span>
+                          <span>支払い</span>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-700 mb-6">EN: Please transfer the total amount to the management company's bank account.<br/>JP: 管理会社の指定口座へ合計金額をお振込みください。</p>
+                        <div className="space-y-4">
+                          <div className="border rounded-xl p-4">
+                            <h3 className="text-lg font-semibold mb-2">Management-Company Payment</h3>
+                            <p className="text-sm text-gray-700">EN: Please transfer the total amount to the management company's bank account.<br/>JP: 管理会社の指定口座へ合計金額をお振込みください。</p>
+                          </div>
+                          <div className="border rounded-xl p-4">
+                            <h3 className="text-lg font-semibold mb-2">AtHearth Fee</h3>
+                            <p className="text-sm text-gray-700">EN: Pay AtHearth service fee (brokerage, etc.).<br/>JP: アットハースへのサービス料（仲介等）をお支払いください。</p>
+                          </div>
+                        </div>
+                        
+                        {/* POLISHモード（process.env.NEXT_PUBLIC_POLISH_PAYMENT_TENANT === 'true'）で詳細情報を表示 */}
+                        {polishPaymentEnabled && (
+                          <div className="mt-6 border-t pt-6">
+                            <div className="mb-3 text-sm text-gray-600">
+                              詳細の支払い内訳と口座情報（参照専用）/ Detailed payment breakdown & bank info (read-only)
+                            </div>
+                            <PaymentCard
+                              data={paymentData}
+                              view={view}
+                              onSave={(diff) => {
+                                setPaymentData(prev => ({ ...prev, ...diff }))
+                                toast({ title: "Saved / 保存しました", description: "Payment info updated / 支払い情報を更新しました" })
+                              }}
+                            />
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </>
+                ) : (
+                  // Admin view
+                  <div className="space-y-6">
+                    <Card className="rounded-2xl">
+                      <CardHeader>
+                        <CardTitle>Management Company Payment / 管理会社への支払い</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3 text-sm">
+                        <p>
+                          EN: Configure the management company's payment details. Tenant transfers the full amount.<br/>
+                          JP: 管理会社の支払い詳細を設定します。テナントが合計金額を振り込みます。
+                        </p>
+                      </CardContent>
+                    </Card>
+                    <Card className="rounded-2xl">
+                      <CardHeader>
+                        <CardTitle>AtHearth Fee / アットハース支払い</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3 text-sm">
+                        <p>
+                          EN: Configure AtHearth's service fee details (brokerage, etc.).<br/>
+                          JP: アットハースのサービス料（仲介等）の詳細を設定します。
+                        </p>
+                      </CardContent>
+                    </Card>
+                    <PaymentCard
+                      data={paymentData}
+                      view={view}
+                      onSave={(diff) => {
+                        setPaymentData(prev => ({ ...prev, ...diff }))
+                        toast({ title: "Saved / 保存しました", description: "Payment info updated / 支払い情報を更新しました" })
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            )
           )}
 
           {primaryTab === "Documents" && (
