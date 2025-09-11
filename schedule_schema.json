@@ -1,0 +1,207 @@
+{
+  "date": "2025-01-15",
+  "origin": "〒166-0014 東京都杉並区松ノ木一丁目12-35 カーメスト新高円寺A号棟A411",
+  "depart_home_time": "2025-01-15T14:03:00+09:00",
+  "legs": [
+    {
+      "from": "自宅（〒166-0014 東京都杉並区松ノ木一丁目12-35）",
+      "to": "新高円寺駅",
+      "depart": "2025-01-15T14:03:00+09:00",
+      "arrive": "2025-01-15T14:20:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 17,
+      "notes": ["徒歩", "バッファ込み"]
+    },
+    {
+      "from": "新高円寺駅",
+      "to": "目黒駅",
+      "depart": "2025-01-15T14:20:00+09:00",
+      "arrive": "2025-01-15T15:00:00+09:00",
+      "mode": "transit",
+      "duration_minutes": 40,
+      "notes": ["電車+地下鉄", "乗換1回", "バッファ+10分込み"]
+    },
+    {
+      "from": "目黒駅",
+      "to": "鍵受取場所（東急住宅リース指定）",
+      "depart": "2025-01-15T15:00:00+09:00",
+      "arrive": "2025-01-15T15:25:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 25,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "鍵受取場所",
+      "to": "物件1（1-chōme-7 Shimomeguro, Meguro City）",
+      "depart": "2025-01-15T15:25:00+09:00",
+      "arrive": "2025-01-15T15:45:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "物件1",
+      "to": "鍵返却場所",
+      "depart": "2025-01-15T16:20:00+09:00",
+      "arrive": "2025-01-15T16:40:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "鍵返却場所",
+      "to": "目黒駅",
+      "depart": "2025-01-15T16:40:00+09:00",
+      "arrive": "2025-01-15T17:05:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 25,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "目黒駅",
+      "to": "渋谷駅",
+      "depart": "2025-01-15T17:05:00+09:00",
+      "arrive": "2025-01-15T17:45:00+09:00",
+      "mode": "transit",
+      "duration_minutes": 40,
+      "notes": ["電車+地下鉄", "バッファ+10分込み"]
+    },
+    {
+      "from": "渋谷駅",
+      "to": "物件2（15 Udagawachō, Shibuya）",
+      "depart": "2025-01-15T17:45:00+09:00",
+      "arrive": "2025-01-15T18:05:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "物件2",
+      "to": "渋谷駅",
+      "depart": "2025-01-15T18:25:00+09:00",
+      "arrive": "2025-01-15T18:45:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "渋谷駅",
+      "to": "六本木駅",
+      "depart": "2025-01-15T18:45:00+09:00",
+      "arrive": "2025-01-15T19:25:00+09:00",
+      "mode": "transit",
+      "duration_minutes": 40,
+      "notes": ["電車+地下鉄", "バッファ+10分込み"]
+    },
+    {
+      "from": "六本木駅",
+      "to": "物件3（6-chōme-1 Roppongi, Minato City）",
+      "depart": "2025-01-15T19:25:00+09:00",
+      "arrive": "2025-01-15T19:45:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "物件3",
+      "to": "六本木駅",
+      "depart": "2025-01-15T20:05:00+09:00",
+      "arrive": "2025-01-15T20:25:00+09:00",
+      "mode": "walking",
+      "duration_minutes": 20,
+      "notes": ["徒歩", "バッファ+10分込み"]
+    },
+    {
+      "from": "六本木駅",
+      "to": "自宅",
+      "depart": "2025-01-15T20:25:00+09:00",
+      "arrive": "2025-01-15T21:45:00+09:00",
+      "mode": "transit",
+      "duration_minutes": 80,
+      "notes": ["電車+地下鉄", "乗換2回", "バッファ+10分込み"]
+    }
+  ],
+  "stops": [
+    {
+      "name": "物件1（目黒・東急住宅リース）",
+      "address": "1-chōme-7 Shimomeguro, Meguro City, Tokyo 153-0064",
+      "arrival": "2025-01-15T15:45:00+09:00",
+      "viewing_start": "2025-01-15T16:00:00+09:00",
+      "viewing_end": "2025-01-15T16:20:00+09:00",
+      "management_company": "東急住宅リース",
+      "key_pickup_required": true,
+      "key_pickup_dwell": 10,
+      "favorite_rating": 5,
+      "estimated_revenue": 850000
+    },
+    {
+      "name": "物件2（渋谷・三井レジデンシャルリース）",
+      "address": "15 Udagawachō, Shibuya, Tokyo 150-0042",
+      "arrival": "2025-01-15T18:05:00+09:00",
+      "viewing_start": "2025-01-15T18:05:00+09:00",
+      "viewing_end": "2025-01-15T18:25:00+09:00",
+      "management_company": "三井レジデンシャルリース",
+      "key_pickup_required": false,
+      "favorite_rating": 5,
+      "estimated_revenue": 720000
+    },
+    {
+      "name": "物件3（六本木・野村不動産）",
+      "address": "6-chōme-1 Roppongi, Minato City, Tokyo 106-0032",
+      "arrival": "2025-01-15T19:45:00+09:00",
+      "viewing_start": "2025-01-15T19:45:00+09:00",
+      "viewing_end": "2025-01-15T20:05:00+09:00",
+      "management_company": "野村不動産",
+      "key_pickup_required": false,
+      "favorite_rating": 4,
+      "estimated_revenue": 680000
+    }
+  ],
+  "phoneSlots": [
+    {
+      "name": "物件1（目黒・東急住宅リース）",
+      "planA": "16:00",
+      "planB": "16:15",
+      "context": "鍵受け取りあり（15:25予定）、鍵返却あり（16:40予定）、徒歩4分、乗換1回、遅延バッファあり"
+    },
+    {
+      "name": "物件2（渋谷・三井レジデンシャルリース）",
+      "planA": "18:05",
+      "planB": "18:20",
+      "context": "鍵受け取りなし、徒歩4分、乗換1回、遅延バッファあり"
+    },
+    {
+      "name": "物件3（六本木・野村不動産）",
+      "planA": "19:45",
+      "planB": "20:00",
+      "context": "鍵受け取りなし、徒歩5分、乗換1回、遅延バッファあり"
+    }
+  ],
+  "keyPickup": {
+    "place": "東急住宅リース指定場所（目黒駅から徒歩15分）",
+    "plannedPickup": "2025-01-15T15:25:00+09:00",
+    "dwell_minutes": 10
+  },
+  "keyReturn": {
+    "place": "東急住宅リース指定場所（目黒駅から徒歩15分）",
+    "plannedReturn": "2025-01-15T16:40:00+09:00"
+  },
+  "home_eta_after_last": "2025-01-15T21:45:00+09:00",
+  "warnings": [
+    "全移動に10分バッファを追加済み",
+    "物件1は鍵受け取り・返却が必要（各10分の待機時間を含む）",
+    "電車の遅延や乗り換えでの追加時間は考慮済み",
+    "各物件の正確な徒歩時間は当日確認推奨"
+  ],
+  "selection_criteria": {
+    "total_properties": 3,
+    "favorite_filter": [4, 5],
+    "priority_order": ["favorite_rating", "estimated_revenue", "keyless_preference"],
+    "key_pickup_allowed_at_first": true
+  },
+  "buffer_strategy": {
+    "walking_buffer_minutes": 10,
+    "transit_buffer_minutes": 10,
+    "key_pickup_dwell_minutes": 10
+  }
+}

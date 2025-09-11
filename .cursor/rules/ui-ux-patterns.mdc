@@ -1,0 +1,84 @@
+---
+globs: *.tsx,*.css
+---
+# UI/UX Design Patterns
+
+## Color Scheme
+- Primary: Emerald (emerald-500, emerald-600, emerald-700)
+- Success states: bg-emerald-50, border-emerald-400
+- Pending/Warning: Amber (amber-200, amber-50)
+- Info: Blue (blue-200, blue-50)
+- Error: Red tones (follow Tailwind defaults)
+
+## Layout Patterns
+
+### Card Components
+```typescript
+<Card className="rounded-2xl shadow-sm">
+  <CardHeader>
+    <CardTitle className="flex items-center justify-center space-x-6">
+      <span>English Title</span>
+      <span className="text-gray-400">/</span>
+      <span>日本語タイトル</span>
+    </CardTitle>
+  </CardHeader>
+  <CardContent>
+    {/* Content */}
+  </CardContent>
+</Card>
+```
+
+### Spacing Conventions
+- Between sections: `space-y-8`
+- Between cards: `space-y-6`
+- Within cards: `space-y-4`
+- Inline elements: `space-x-2` or `space-x-4`
+- Padding: `p-6` for main containers, `p-4` for nested
+
+### Button Styles
+- Primary action: `bg-emerald-600 hover:bg-emerald-700 text-white`
+- Secondary: `variant="secondary"`
+- Ghost: `variant="ghost"`
+- Always include rounded corners: `rounded-lg` or `rounded-2xl`
+
+## Navigation Patterns
+
+### Tab Navigation
+- Active tab: Border bottom with emerald-500, text-emerald-600
+- Inactive: text-gray-500 hover:text-gray-700
+- Include visual separator between tabs: `>` character
+
+### Progress Indicators
+- Completed: bg-emerald-500 (filled circle)
+- Current: border-2 border-emerald-500 (hollow circle)
+- Pending: bg-gray-300
+
+## Responsive Design
+- Mobile-first approach
+- Use grid with responsive columns: `grid grid-cols-1 md:grid-cols-2`
+- Hide/show elements: `hidden md:block`
+- Ensure touch-friendly tap targets (min 44px)
+
+## Icon Usage
+- Use lucide-react icons consistently
+- Standard sizes: `w-4 h-4` for inline, `w-5 h-5` for buttons
+- Always pair icons with text for accessibility
+
+## Form Patterns
+- Label above input
+- Bilingual labels and placeholders
+- Error messages in red below input
+- Required fields marked with asterisk
+- Group related fields in bordered sections
+
+## Loading States
+- Use Skeleton components from ui library
+- Maintain layout structure during loading
+- Provide loading text in both languages
+
+## Accessibility
+- Ensure all interactive elements have proper labels
+- Maintain color contrast ratios
+- Support keyboard navigation
+- Provide alt text for images
+- Use semantic HTML elements

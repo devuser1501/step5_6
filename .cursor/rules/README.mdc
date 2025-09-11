@@ -1,0 +1,64 @@
+---
+description: Guide to using Cursor Rules in the AtHearth rental contract system
+---
+# Cursor Rules Guide for AtHearth Project
+
+This directory contains Cursor Rules that help with development on the AtHearth rental contract system. These rules provide context and guidance to AI assistants when working with the codebase.
+
+## Available Rules
+
+### 1. project-structure.mdc (Always Applied)
+- Overview of the project architecture
+- Main entry points and component organization
+- Environment variables and their effects
+- View modes (tenant/admin) explanation
+
+### 2. typescript-conventions.mdc (Applied to *.ts, *.tsx files)
+- Import organization standards
+- Component structure patterns
+- Naming conventions
+- State management patterns
+- Bilingual text requirements
+
+### 3. ui-ux-patterns.mdc (Applied to *.tsx, *.css files)
+- Color scheme and design tokens
+- Layout and spacing conventions
+- Button and form patterns
+- Responsive design guidelines
+- Accessibility requirements
+
+### 4. payment-contract-patterns.mdc (Applied to payment-contract.tsx and Card components)
+- Core component architecture
+- State management structure
+- Data flow patterns
+- Document status tracking
+- Card component guidelines
+
+### 5. development-workflow.mdc (Manual/On-demand)
+- Getting started guide
+- Common development tasks
+- Testing checklist
+- Troubleshooting guide
+- Code review guidelines
+
+## How Rules Work
+
+- **Always Applied**: Rules with `alwaysApply: true` are included in every AI interaction
+- **Glob-based**: Rules with `globs` patterns are applied when working with matching files
+- **Manual**: Rules with descriptions can be manually referenced when needed
+
+## Adding New Rules
+
+To add a new rule:
+1. Create a new `.mdc` file in this directory
+2. Add appropriate frontmatter (alwaysApply, globs, or description)
+3. Write the rule content in Markdown format
+4. Reference project files using `[filename](mdc:path/to/file)` syntax
+
+## Best Practices
+
+1. Keep rules focused on specific aspects
+2. Update rules when project patterns change
+3. Include examples in rules for clarity
+4. Ensure bilingual considerations are documented
+5. Test rules by asking AI about covered topics
